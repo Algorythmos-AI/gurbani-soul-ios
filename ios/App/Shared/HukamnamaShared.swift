@@ -35,6 +35,14 @@ struct HukamnamaEntry: Codable, Sendable, Equatable {
     var publishedAt: Date?
     var expectedBy: Date?
 
+    // Transport hints from the read API. Never stored (the store's encoder skips them and
+    // `HukamnamaStore.merged` clears them), never compared across launches, never shown.
+    /// On a pending answer: the most recent PUBLISHED Amritsar date the service has.
+    var latest: String?
+    /// On an answer to `/today` that carries an EARLIER published day (the edge's stopgap for the
+    /// app): the Amritsar date this record stands in for. The record keeps its own date (I1).
+    var fallbackFor: String?
+
     enum CodingKeys: String, CodingKey {
         case amritsarDate = "amritsar_date", status, ang
         case firstLineId = "first_line_id", lastLineId = "last_line_id", compId = "comp_id"
@@ -42,6 +50,42 @@ struct HukamnamaEntry: Codable, Sendable, Equatable {
         case rahaoGurmukhi = "rahao_gurmukhi"
         case rangeSHA256 = "range_sha256", scriptureSHA256 = "scripture_sha256"
         case publishedAt = "published_at", expectedBy = "expected_by"
+    }
+    /// Decoded leniently and never encoded: a missing, null, non-string or unreal date is
+    /// dropped, so a hint can never cost the reader the entry itself.
+    private enum HintKeys: String, CodingKey { case latest, fallbackFor = "fallback_for" }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        amritsarDate = try c.decode(String.self, forKey: .amritsarDate)
+        status = try c.decode(Status.self, forKey: .status)
+        ang = try c.decodeIfPresent(Int.self, forKey: .ang)
+        firstLineId = try c.decodeIfPresent(Int.self, forKey: .firstLineId)
+        lastLineId = try c.decodeIfPresent(Int.self, forKey: .lastLineId)
+        compId = try c.decodeIfPresent(Int.self, forKey: .compId)
+        openingGurmukhi = try c.decodeIfPresent(String.self, forKey: .openingGurmukhi)
+        openingTranslit = try c.decodeIfPresent(String.self, forKey: .openingTranslit)
+        rahaoGurmukhi = try c.decodeIfPresent([String].self, forKey: .rahaoGurmukhi)
+        rangeSHA256 = try c.decodeIfPresent(String.self, forKey: .rangeSHA256)
+        scriptureSHA256 = try c.decodeIfPresent(String.self, forKey: .scriptureSHA256)
+        publishedAt = try c.decodeIfPresent(Date.self, forKey: .publishedAt)
+        expectedBy = try c.decodeIfPresent(Date.self, forKey: .expectedBy)
+        let hints = try? decoder.container(keyedBy: HintKeys.self)
+        func hint(_ k: HintKeys) -> String? {
+            guard let v = (try? hints?.decodeIfPresent(String.self, forKey: k)) ?? nil,
+                  AmritsarDate.isValidKey(v) else { return nil }
+            return v
+        }
+        latest = hint(.latest)
+        fallbackFor = hint(.fallbackFor)
+    }
+
+    /// The entry as the store keeps it: without the transport hints.
+    var withoutHints: HukamnamaEntry {
+        var e = self
+        e.latest = nil
+        e.fallbackFor = nil
+        return e
     }
 
     /// The longest range the app will ever read for one Hukamnama (a Vaar day crosses comps;
@@ -111,13 +155,15 @@ struct HukamnamaEntry: Codable, Sendable, Equatable {
 
     init(amritsarDate: String, status: Status, ang: Int? = nil, firstLineId: Int? = nil, lastLineId: Int? = nil,
          compId: Int? = nil, openingGurmukhi: String? = nil, openingTranslit: String? = nil,
-         rahaoGurmukhi: [String]? = nil, rangeSHA256: String? = nil, scriptureSHA256: String? = nil, publishedAt: Date? = nil, expectedBy: Date? = nil) {
+         rahaoGurmukhi: [String]? = nil, rangeSHA256: String? = nil, scriptureSHA256: String? = nil, publishedAt: Date? = nil, expectedBy: Date? = nil,
+         latest: String? = nil, fallbackFor: String? = nil) {
         self.amritsarDate = amritsarDate; self.status = status; self.ang = ang
         self.firstLineId = firstLineId; self.lastLineId = lastLineId; self.compId = compId
         self.openingGurmukhi = openingGurmukhi; self.openingTranslit = openingTranslit
         self.rahaoGurmukhi = rahaoGurmukhi
         self.rangeSHA256 = rangeSHA256; self.scriptureSHA256 = scriptureSHA256
         self.publishedAt = publishedAt; self.expectedBy = expectedBy
+        self.latest = latest; self.fallbackFor = fallbackFor
     }
 
     /// Where a tap goes: this date's Hukamnama sheet.
@@ -267,7 +313,7 @@ enum HukamnamaStore {
     static func merged(existing: [HukamnamaEntry], incoming: [HukamnamaEntry]) -> [HukamnamaEntry] {
         var byDate: [String: HukamnamaEntry] = [:]
         for e in existing where AmritsarDate.isValidKey(e.amritsarDate) { byDate[e.amritsarDate] = e }
-        for var e in incoming where AmritsarDate.isValidKey(e.amritsarDate) {
+        for var e in incoming.map(\.withoutHints) where AmritsarDate.isValidKey(e.amritsarDate) {
             if let old = byDate[e.amritsarDate] {
                 if old.status == .published && e.status != .published { continue }
                 if old.rangeSHA256 != nil && old.rangeSHA256 == e.rangeSHA256 {

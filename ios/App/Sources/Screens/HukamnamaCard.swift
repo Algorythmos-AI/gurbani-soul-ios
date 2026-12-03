@@ -12,9 +12,21 @@ struct HukamnamaCard: View {
 
     var body: some View {
         let state = container.hukamnama.cardState()
+        VStack(alignment: .leading, spacing: Theme.Space.xs) {
+            card(state)
+            // a sibling of the card's button, never inside its label
+            HukamnamaNotifyOffer().padding(.horizontal, Theme.Space.s)
+        }
+        .task { await container.hukamnama.refreshIfDue() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await container.hukamnama.refreshIfDue() } }
+        }
+    }
+
+    private func card(_ state: HukamnamaHome.CardState) -> some View {
         Button {
             Haptics.tap()
-            container.present(.hukamnama(date: target(state)))
+            container.present(.hukamnama(date: Self.target(state)))
         } label: {
             Card {
                 HStack(spacing: Theme.Space.m) {
@@ -30,16 +42,15 @@ struct HukamnamaCard: View {
         }
         .buttonStyle(.pressableCard)
         .accessibilityIdentifier("hukamnamaCard")
-        .task { await container.hukamnama.refreshIfDue() }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await container.hukamnama.refreshIfDue() } }
-        }
     }
 
-    private func target(_ state: HukamnamaHome.CardState) -> String? {
+    /// Where a tap goes. Before today's is published: the LATEST sheet (nil), which shows the
+    /// newest earlier day under its own date with a note that today's isn't out, and turns into
+    /// today's the moment it arrives (its revision is keyed on today).
+    static func target(_ state: HukamnamaHome.CardState) -> String? {
         switch state {
         case .published(let e): return e.amritsarDate
-        case .notYet(let p), .late(let p): return p?.amritsarDate
+        case .notYet, .late: return nil
         }
     }
 

@@ -135,6 +135,8 @@ protocol HukamnamaServing: Sendable {
     func unregister(token: String) async throws
     /// nil `date` = today (Amritsar); a nil result means the service has no such date (404).
     func fetch(date: String?) async throws -> HukamnamaEntry?
+    /// The newest published day (`GET /v1/hukamnama?limit=1`); nil when there is none.
+    func fetchLatestPublished() async throws -> HukamnamaEntry?
 }
 
 /// The in-memory service used under `SGGS_UITEST` and by unit tests: records every call.
@@ -147,10 +149,12 @@ actor FakeHukamnamaService: HukamnamaServing {
     private(set) var rows: [String: HukamnamaDeviceBody] = [:]
     var offline = false
     private var entries: [String: HukamnamaEntry]
-    init(entries: [HukamnamaEntry] = []) {
+    init(entries: [HukamnamaEntry] = [], todayBody: Data? = nil, listBody: Data? = nil) {
         var m: [String: HukamnamaEntry] = [:]
         for e in entries { m[e.amritsarDate] = e }
         self.entries = m
+        self.todayBody = todayBody
+        self.listBody = listBody
     }
     func setOffline(_ v: Bool) { offline = v }
     func setEntry(_ e: HukamnamaEntry) { entries[e.amritsarDate] = e }
@@ -192,11 +196,27 @@ actor FakeHukamnamaService: HukamnamaServing {
         deletes.append(token)
         rows[token] = nil
     }
+    /// Opt-in scripted bodies, decoded by the HTTP client's own decoders (`HukamnamaHTTPService`),
+    /// so a verbatim production answer takes the real path. Nil = the default behaviour above.
+    private var todayBody: Data?
+    private var listBody: Data?
+    private(set) var listFetches = 0
+    func script(today: Data?) { todayBody = today }
+    func script(list: Data?) { listBody = list }
+
     func fetch(date: String?) async throws -> HukamnamaEntry? {
         fetches.append(date)
         guard !offline else { throw HukamnamaServiceError.offline }
+        if date == nil, let todayBody { return try HukamnamaHTTPService.decodeDay(todayBody) }
         if let date { return entries[date] }
         return entries[AmritsarDate.key(Date())] ?? entries.values.sorted { $0.amritsarDate > $1.amritsarDate }.first
+    }
+
+    func fetchLatestPublished() async throws -> HukamnamaEntry? {
+        listFetches += 1
+        guard !offline else { throw HukamnamaServiceError.offline }
+        if let listBody { return try HukamnamaHTTPService.decodeLatestPublished(listBody) }
+        return entries.values.filter { $0.status == .published }.sorted { $0.amritsarDate > $1.amritsarDate }.first
     }
 }
 
@@ -484,8 +504,9 @@ final class HukamnamaPushController {
 
     // MARK: reader actions
 
-    /// The toggle. Returns the value it should settle on. The permission prompt is shown only
-    /// from here. Turning ON needs permission, a token and the server's acknowledgement — any
+    /// The toggle (Reminders) and the "Get it each morning" offer on the Hukamnama card and sheet.
+    /// Returns the value it should settle on. The permission prompt is shown only from here, i.e.
+    /// only after the reader asked for the Hukamnama. Turning ON needs permission, a token and the server's acknowledgement — any
     /// failure snaps it back with nothing half registered. Turning OFF takes effect at once
     /// (`wanted` = false before anything is awaited) and sends the DELETE after whatever is in
     /// flight (queued when offline, retried on later launches).
@@ -596,7 +617,7 @@ final class HukamnamaPushController {
         guard wanted else { effective = false; await removeLeftoverRegistration(); return }
         if status == .notDetermined {
             // restored from a backup or moved to a new phone: the wish came along, the permission
-            // did not. Only the toggle may prompt, so ask the reader to turn it on again here.
+            // did not. Only the reader's own tap (setEnabled) may prompt, so ask them to turn it on again.
             setWanted(false)
             effective = false
             deliveryStatus = nil
@@ -699,6 +720,10 @@ final class HukamnamaPushController {
         // no PUT can have run meanwhile (the queue is serial), so this overwrites nothing newer
         deleteQueue = left
     }
+
+    /// Whether this build can deliver the Hukamnama at all (enabled, with a service). The offer on
+    /// the card and the sheet is shown only then.
+    var isAvailable: Bool { service != nil }
 
     #if DEBUG
     /// A one-line state for UI tests (shown only under SGGS_UITEST).
