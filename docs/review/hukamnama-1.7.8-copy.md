@@ -1,9 +1,9 @@
 # Owner review: Hukamnama 1.7.8 — new English copy (never a dead end; notifications offered)
 
-Status: **NOT SIGNED.** This sheet was prepared by an engineer so the owner can see every new
-reader-facing English string of the 1.7.8 Hukamnama change in one place. It is not a review and is
-never signed on the owner's behalf. Practice and rules are those of `docs/review/g3-hukamnama.md`
-(R1–R8, signed 2026-11-25); that review is unchanged and stays signed.
+Status: **signed 2026-12-04 by the owner as reviewer of record** (§4). This sheet was prepared by an
+engineer so the owner could see every new reader-facing English string of the 1.7.8 Hukamnama change
+in one place. Practice and rules are those of `docs/review/g3-hukamnama.md` (R1–R8, signed
+2026-11-25); that review is unchanged and stays signed.
 
 ## 1. Why these strings exist
 
@@ -87,19 +87,22 @@ The text of Sri Guru Granth Sahib Ji is unchanged.
 
 ## 4. Sign-off (owner only)
 
-Decisions, reviewer and date are written here by the owner. An engineer never fills this in.
+Decisions as relayed by the owner in the session of 2026-12-04:
 
 ```
-L1:
-L2:
-M1:
-M2:
-G1:
-G2:
-G3:
-B1–B3:
-WN1:
-Reviewer:
-Date:
-REVIEWED: false
+L1: OK
+L2: OK
+M1: OK   (sent as "pk"; read as OK — "No Hukamnama was published for this date" stays)
+M2: OK
+G1: OK   ("Get it each morning" stays)
+G2: OK   (short disclosure stays; the full R-8 text is not added)
+G3: OK   ("Turn on in Settings" stays)
+B1–B3: OK
+WN1: OK  (What's New draft in §2.5 stays as written)
+Reviewer: Sam Kalaliya (owner, Algorythmos Pty Ltd; reviewer of record by the owner's decision)
+Date: 2026-12-04
+REVIEWED: true
 ```
+
+Every item is OK as written, so no string changes and no change commit. The What's New text in §2.5
+goes into `docs/ios/whats-new/1.7.8.md` with the 1.7.8 release PR.
