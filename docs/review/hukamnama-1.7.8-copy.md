@@ -61,6 +61,24 @@ Shown under the Nitnem card, at the end of the sheet (below the source credit), 
 | B2 | Offline with nothing known about today: the stored earlier day is shown with its date and **no** L1 note (we cannot say whether today's is out). Same as 1.7.7. | |
 | B3 | The permission prompt is now reachable from the card and the sheet, not only from Reminders — still only after the reader taps G1. | The App Review notes for 1.7.7 described the Reminders path; worth one line in 1.7.8's notes. |
 
+### 2.5 App Store "What's New" for 1.7.8 (draft)
+
+Covers everything since 1.7.7. Goes into `docs/ios/whats-new/1.7.8.md` and the listing's What's
+New section in the release PR, once approved here.
+
+```text
+The Hukamnama from Sri Harmandir Sahib is now always there to read.
+
+• Before today's Hukamnama is published, the Nitnem page shows the most recent one, with its own date, and says when today's usually arrives.
+• Turn on the daily notification straight from the Hukamnama card or page.
+
+The text of Sri Guru Granth Sahib Ji is unchanged.
+```
+
+| # | Pre-review note |
+|---|---|
+| WN1 | "Now always there to read" is true whenever any day has been published and the phone was online once. Offline on a brand-new install it still says "Connect to the internet". Change to a softer opener if preferred, e.g. `Reading the Hukamnama from Sri Harmandir Sahib is easier.` |
+
 ## 3. Accessibility identifiers (UI tests; existing ids unchanged)
 
 `hukamnamaShowingLatest` (L1/L2) · `hukamnamaMissedDay` (M1) · `hukamnamaMissedDayLatest` (M2) ·
@@ -80,6 +98,7 @@ G1:
 G2:
 G3:
 B1–B3:
+WN1:
 Reviewer:
 Date:
 REVIEWED: false
