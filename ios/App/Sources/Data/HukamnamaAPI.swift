@@ -5,7 +5,7 @@ import Foundation
 // the feature on or opens its card/sheet:
 //   PUT    /v1/devices/<token>         {env, mode, schedule?, scripture_sha256, replaces?}
 //   DELETE /v1/devices/<token>
-//   GET    /v1/hukamnama/today · /v1/hukamnama/<yyyy-MM-dd>
+//   GET    /v1/hukamnama/today · /v1/hukamnama/<yyyy-MM-dd> · /v1/hukamnama?limit=1
 // No account, no cookies, no cache, no identifiers beyond the APNs token in the path.
 
 /// The HTTP client for `HukamnamaServing` (the protocol and its fake live in HukamnamaPush.swift).
@@ -24,8 +24,14 @@ struct HukamnamaHTTPService: HukamnamaServing {
         return URLSession(configuration: c)
     }()
 
-    private func request(_ path: String, method: String, body: Data? = nil) -> URLRequest {
-        var r = URLRequest(url: base.appendingPathComponent(path))
+    private func request(_ path: String, method: String, body: Data? = nil, query: [URLQueryItem] = []) -> URLRequest {
+        var url = base.appendingPathComponent(path)
+        if !query.isEmpty, var c = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+            // a query is never put in the path: appendingPathComponent would escape its "?"
+            c.queryItems = query
+            url = c.url ?? url
+        }
+        var r = URLRequest(url: url)
         r.httpMethod = method
         r.setValue("application/json", forHTTPHeaderField: "Accept")
         if let body {
@@ -65,8 +71,38 @@ struct HukamnamaHTTPService: HukamnamaServing {
         let (data, status) = try await send(request("v1/hukamnama/\(date ?? "today")", method: "GET"))
         if status == 404 { return nil }
         guard (200..<300).contains(status) else { throw HukamnamaServiceError.rejected(status) }
+        return try Self.decodeDay(data)
+    }
+
+    func fetchLatestPublished() async throws -> HukamnamaEntry? {
+        let (data, status) = try await send(request("v1/hukamnama", method: "GET",
+                                                    query: [URLQueryItem(name: "limit", value: "1")]))
+        if status == 404 { return nil }
+        guard (200..<300).contains(status) else { throw HukamnamaServiceError.rejected(status) }
+        return try Self.decodeLatestPublished(data)
+    }
+
+    // The two decoders, shared with `FakeHukamnamaService` so a scripted body takes the same path.
+
+    /// One day's record (`/today` or a date). A body that doesn't decode is `malformed`.
+    static func decodeDay(_ data: Data) throws -> HukamnamaEntry {
         guard let entry = try? HukamnamaStore.decoder.decode(HukamnamaEntry.self, from: data),
               AmritsarDate.isValidKey(entry.amritsarDate) else { throw HukamnamaServiceError.malformed }
         return entry
+    }
+
+    /// `{"items": [...]}`, newest first: the first item that is a real, published day. An item
+    /// that doesn't decode is skipped, never fatal; a body without `items` is `malformed`.
+    static func decodeLatestPublished(_ data: Data) throws -> HukamnamaEntry? {
+        struct Item: Decodable {
+            let entry: HukamnamaEntry?
+            init(from decoder: Decoder) throws { entry = try? HukamnamaEntry(from: decoder) }
+        }
+        struct List: Decodable { let items: [Item] }
+        guard let list = try? HukamnamaStore.decoder.decode(List.self, from: data) else {
+            throw HukamnamaServiceError.malformed
+        }
+        return list.items.lazy.compactMap(\.entry)
+            .first { $0.status == .published && AmritsarDate.isValidKey($0.amritsarDate) }
     }
 }

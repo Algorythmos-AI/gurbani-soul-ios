@@ -24,6 +24,37 @@ final class HukamnamaUITests: XCTestCase {
                 try XCTUnwrap(obj["opening_gurmukhi"] as? String), try XCTUnwrap(obj["ang"] as? Int))
     }
 
+    /// An Amritsar date `days` before today.
+    private func amritsarDate(daysAgo days: Int) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.calendar = Calendar(identifier: .gregorian)
+        f.timeZone = TimeZone(identifier: "Asia/Kolkata")
+        f.dateFormat = "yyyy-MM-dd"
+        return f.string(from: Date().addingTimeInterval(TimeInterval(-86_400 * days)))
+    }
+
+    /// The fixture re-dated to `date` (published), as one JSON object.
+    private func fixtureObject(dated date: String) throws -> [String: Any] {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "hukamnama-entry", withExtension: "json"))
+        var obj = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        obj["amritsar_date"] = date
+        return obj
+    }
+
+    private func json(_ value: Any) throws -> String {
+        String(decoding: try JSONSerialization.data(withJSONObject: value), as: UTF8.self)
+    }
+
+    private func openCard(_ app: XCUIApplication) {
+        let nitnem = app.tabBars.buttons["Nitnem"].firstMatch
+        XCTAssertTrue(nitnem.waitForExistence(timeout: 90), "the app did not finish launching")
+        nitnem.tap()
+        let card = app.buttons["hukamnamaCard"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 15), "the Hukamnama card is missing")
+        card.tap()
+    }
+
     private func shot(_ app: XCUIApplication, _ name: String) {
         let a = XCTAttachment(screenshot: app.screenshot())
         a.name = "shot \(name)"; a.lifetime = .keepAlways; add(a)
@@ -81,6 +112,102 @@ final class HukamnamaUITests: XCTestCase {
         XCTAssertTrue(header.waitForExistence(timeout: 20), "the tap did not open the Hukamnama sheet")
         XCTAssertTrue(app.staticTexts["Sri Guru Granth Sahib Ji · Ang \(fx.ang)"].firstMatch.waitForExistence(timeout: 10))
         shot(app, "hukamnama_from_notification_tap")
+    }
+
+    /// 1.7.8, the pre-publish gap (fresh install, nothing stored): the service answers today
+    /// `pending` with `latest` = yesterday. The card opens yesterday's shabad, proven from the
+    /// corpus, under YESTERDAY's date, with the "isn't published yet" header — never a dead end.
+    func testBeforePublishTheCardShowsTheLatestUnderItsOwnDate() throws {
+        let yesterday = amritsarDate(daysAgo: 1), today = amritsarDate(daysAgo: 0)
+        let entry = try fixtureObject(dated: yesterday)
+        let app = XCUIApplication()
+        app.launchEnvironment["SGGS_UITEST"] = "1"
+        app.launchEnvironment["SGGS_UITEST_HUKAMNAMA"] = try json(entry)
+        app.launchEnvironment["SGGS_UITEST_HUKAMNAMA_TODAY"] = try json(
+            ["amritsar_date": today, "status": "pending", "expected_by": "\(today)T00:00:00+00:00", "latest": yesterday])
+        app.launch()
+        openCard(app)
+        let note = app.descendants(matching: .any)["hukamnamaShowingLatest"].firstMatch
+        XCTAssertTrue(note.waitForExistence(timeout: 20), "the gap header is missing")
+        // the wording follows the real clock ("isn't published yet", or "Delayed today" after
+        // 14:00 IST; both unit-tested with a pinned clock): here only the shown day's own date
+        XCTAssertTrue(note.label.contains("Showing "), note.label)
+        XCTAssertTrue(note.label.hasSuffix(" · Amritsar."), note.label)
+        XCTAssertTrue(app.descendants(matching: .any)["hukamnamaHeader"].firstMatch.exists)
+        let opening = try XCTUnwrap(entry["opening_gurmukhi"] as? String)
+        let verse = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", opening)).firstMatch
+        XCTAssertTrue(verse.waitForExistence(timeout: 10), "yesterday's verse is not shown")
+        XCTAssertFalse(app.descendants(matching: .any)["hukamnamaNotYet"].exists, "the dead end is back")
+        shot(app, "hukamnama_showing_latest")
+    }
+
+    /// 1.7.8, a missed day (29 Nov 2026 shape): an explicit past date the service answers
+    /// `pending` says so, and its button swaps to the latest sheet.
+    func testAMissedDayOffersTheLatest() throws {
+        let yesterday = amritsarDate(daysAgo: 1), missed = amritsarDate(daysAgo: 3)
+        let app = XCUIApplication()
+        app.launchEnvironment["SGGS_UITEST"] = "1"
+        app.launchEnvironment["SGGS_UITEST_HUKAMNAMA"] = try json([
+            try fixtureObject(dated: yesterday),
+            ["amritsar_date": missed, "status": "pending", "expected_by": "\(missed)T00:00:00+00:00", "latest": yesterday],
+        ])
+        app.launchEnvironment["SGGS_UITEST_OPEN_URL"] = "sggs://hukamnama/\(missed)"
+        app.launch()
+        let screen = app.descendants(matching: .any)["hukamnamaMissedDay"].firstMatch
+        XCTAssertTrue(screen.waitForExistence(timeout: 90), "the missed-day screen is missing")
+        XCTAssertTrue(app.staticTexts["No Hukamnama was published for this date"].firstMatch.exists)
+        XCTAssertFalse(app.descendants(matching: .any)["hukamnamaNotYet"].exists)
+        shot(app, "hukamnama_missed_day")
+        let latest = app.buttons["hukamnamaMissedDayLatest"].firstMatch
+        XCTAssertTrue(latest.exists)
+        latest.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["hukamnamaShowingLatest"].firstMatch.waitForExistence(timeout: 20),
+                      "the button did not open the latest sheet")
+        XCTAssertFalse(app.descendants(matching: .any)["hukamnamaMissedDay"].exists)
+    }
+
+    /// 1.7.8, "Get it each morning" on the Nitnem card: one tap registers through the existing
+    /// controller (fake registrar + fake service) and the offer hides.
+    func testTheCardOffersNotificationsAndHidesOnceOn() throws {
+        let fx = try fixture()
+        let app = XCUIApplication()
+        app.launchEnvironment["SGGS_UITEST"] = "1"
+        app.launchEnvironment["SGGS_UITEST_HUKAMNAMA"] = fx.json
+        app.launch()
+        let nitnem = app.tabBars.buttons["Nitnem"].firstMatch
+        XCTAssertTrue(nitnem.waitForExistence(timeout: 90))
+        nitnem.tap()
+        let offer = app.buttons["hukamnamaNotifyButton"].firstMatch
+        XCTAssertTrue(offer.waitForExistence(timeout: 15), "the offer is missing under the card")
+        shot(app, "hukamnama_card_offer")
+        offer.tap()
+        let gone = NSPredicate(format: "exists == false")
+        expectation(for: gone, evaluatedWith: offer)
+        waitForExpectations(timeout: 15)
+        // and it stays off the sheet too
+        app.buttons["hukamnamaCard"].firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["hukamnamaHeader"].firstMatch.waitForExistence(timeout: 20))
+        XCTAssertFalse(app.buttons["hukamnamaNotifyButton"].firstMatch.exists)
+    }
+
+    /// When iOS says no, the offer turns into "Turn on in Settings".
+    func testADeniedOfferPointsToSettings() throws {
+        let fx = try fixture()
+        let app = XCUIApplication()
+        app.launchEnvironment["SGGS_UITEST"] = "1"
+        app.launchEnvironment["SGGS_UITEST_HUKAMNAMA"] = fx.json
+        app.launchEnvironment["SGGS_UITEST_PUSH_AUTH"] = "denied"
+        app.launch()
+        let nitnem = app.tabBars.buttons["Nitnem"].firstMatch
+        XCTAssertTrue(nitnem.waitForExistence(timeout: 90))
+        nitnem.tap()
+        let offer = app.buttons["hukamnamaNotifyButton"].firstMatch
+        XCTAssertTrue(offer.waitForExistence(timeout: 15))
+        offer.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["hukamnamaNotifySettings"].firstMatch.waitForExistence(timeout: 15),
+                      "a denial must point to Settings")
+        XCTAssertFalse(offer.exists)
+        shot(app, "hukamnama_card_offer_denied")
     }
 
     /// A malformed date is ignored: the app opens normally, no sheet.

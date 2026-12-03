@@ -130,17 +130,27 @@ final class AppContainer {
     }
 
     /// The Hukamnama's two seams. Under UI test: a fake registrar (no prompt, no APNs) and a fake
-    /// service seeded from `SGGS_UITEST_HUKAMNAMA` (one entry, JSON). Otherwise the real ones —
-    /// and no service at all while the feature is disabled.
+    /// service seeded from `SGGS_UITEST_HUKAMNAMA` (one entry, or an array of entries, JSON);
+    /// `SGGS_UITEST_HUKAMNAMA_TODAY` scripts the raw `/today` body (decoded like a real answer) and
+    /// `SGGS_UITEST_PUSH_AUTH=denied` makes the fake registrar's prompt refuse. Otherwise the real
+    /// ones — and no service at all while the feature is disabled.
     private static func makeHukamnamaSeams() -> (registrar: PushRegistering, service: HukamnamaServing?) {
         #if DEBUG
         if DebugHooks.isUITest {
             var entries: [HukamnamaEntry] = []
-            if let json = DebugHooks.environment["SGGS_UITEST_HUKAMNAMA"],
-               let e = try? HukamnamaStore.decoder.decode(HukamnamaEntry.self, from: Data(json.utf8)) {
-                entries = [e]
+            if let json = DebugHooks.environment["SGGS_UITEST_HUKAMNAMA"] {
+                let data = Data(json.utf8)
+                if let many = try? HukamnamaStore.decoder.decode([HukamnamaEntry].self, from: data) {
+                    entries = many
+                } else if let e = try? HukamnamaStore.decoder.decode(HukamnamaEntry.self, from: data) {
+                    entries = [e]
+                }
             }
-            return (FakePushRegistrar(), FakeHukamnamaService(entries: entries))
+            let today = DebugHooks.environment["SGGS_UITEST_HUKAMNAMA_TODAY"].map { Data($0.utf8) }
+            let service = FakeHukamnamaService(entries: entries, todayBody: today)
+            let denied = DebugHooks.environment["SGGS_UITEST_PUSH_AUTH"] == "denied"
+            let registrar = denied ? FakePushRegistrar(status: .notDetermined, grants: false) : FakePushRegistrar()
+            return (registrar, service)
         }
         #endif
         #if canImport(UserNotifications) && canImport(UIKit)
