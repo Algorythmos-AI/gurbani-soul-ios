@@ -129,7 +129,10 @@ final class HukamnamaUITests: XCTestCase {
         openCard(app)
         let note = app.descendants(matching: .any)["hukamnamaShowingLatest"].firstMatch
         XCTAssertTrue(note.waitForExistence(timeout: 20), "the gap header is missing")
-        XCTAssertTrue(note.label.hasPrefix("Today's Hukamnama isn't published yet"), note.label)
+        // the wording follows the real clock ("isn't published yet", or "Delayed today" after
+        // 14:00 IST; both unit-tested with a pinned clock): here only the shown day's own date
+        XCTAssertTrue(note.label.contains("Showing "), note.label)
+        XCTAssertTrue(note.label.hasSuffix(" · Amritsar."), note.label)
         XCTAssertTrue(app.descendants(matching: .any)["hukamnamaHeader"].firstMatch.exists)
         let opening = try XCTUnwrap(entry["opening_gurmukhi"] as? String)
         let verse = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", opening)).firstMatch
