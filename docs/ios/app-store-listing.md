@@ -113,13 +113,12 @@ are banis it does contain. `ios/tests/test_ios_gates.py` lints this section.)
 
 ## What's New
 
-For version 1.7.7 (covers everything since 1.7.1, the version on the App Store; 1.7.2 to 1.7.6 were upload-only). Approved by the owner 2026-11-25. Rewritten for every version; limit 4000 characters. Every version's text is kept in [`whats-new/`](whats-new/README.md).
+For version 1.7.8 (covers everything since 1.7.7). Approved by the owner 2026-12-04 (copy review sheet WN1). Rewritten for every version; limit 4000 characters. Every version's text is kept in [`whats-new/`](whats-new/README.md).
 
-> The daily Hukamnama from Sri Harmandir Sahib, Amritsar, is now in Gurbani Soul.
+> The Hukamnama from Sri Harmandir Sahib is now always there to read.
 >
-> • Read it each morning from the Nitnem page, cited by Ang, with every line from the verified text of Sri Guru Granth Sahib Ji in the app.
-> • Turn on a daily notification in More → Reminders, as soon as it is published or at a time you choose.
-> • Add the new Hukamnama widget to your Home Screen.
+> • Before today's Hukamnama is published, the Nitnem page shows the most recent one, with its own date, and says when today's usually arrives.
+> • Turn on the daily notification straight from the Hukamnama card or page.
 >
 > The text of Sri Guru Granth Sahib Ji is unchanged.
 
