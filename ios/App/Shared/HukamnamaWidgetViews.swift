@@ -162,7 +162,7 @@ struct HukamnamaWidgetView: View {
             head(markSize: 22)
             if let shown {
                 Spacer(minLength: 12)
-                largeVerse.opacity(isCurrent ? 1 : 0.55)
+                largeVerse
                 Spacer(minLength: 12)
                 if let ang = shown.ang {
                     Citation(ang: ang, action: "Tap to read the shabad", size: Self.citationSize(family))
@@ -232,7 +232,6 @@ struct HukamnamaWidgetView: View {
                         }
                         Color.clear.frame(height: 0)
                     }
-                    .opacity(isCurrent ? 1 : 0.55)
                 }
                 Spacer(minLength: 6)
                 if let ang = shown.ang {
@@ -247,7 +246,23 @@ struct HukamnamaWidgetView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    // MARK: Small — the opening verse, when it fits whole
+    // MARK: Small — one whole verse line, dated
+
+    /// The small size's verse candidates, best first: the opening verse, then each ਰਹਾឧ line on
+    /// its own (marked as the refrain). Every candidate is a whole corpus line, never a fragment.
+    private var smallLines: [(text: String, rahao: Bool)] {
+        guard let verse else { return [] }
+        var out: [(text: String, rahao: Bool)] = [(text: verse, rahao: opensWithRahao)]
+        for line in rahao where line != verse { out.append((text: line, rahao: true)) }
+        return out
+    }
+
+    /// The note under the head when the verse shown is not today's: whose day it is, and why.
+    private var smallNote: String? {
+        guard !isToday, let shortDate else { return nil }
+        if let status { return "\(status) · showing \(shortDate)" }
+        return "Showing \(shortDate)"
+    }
 
     private var small: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -256,33 +271,37 @@ struct HukamnamaWidgetView: View {
                 Spacer(minLength: 2)
                 Mark(size: 13).widgetAccentable()
             }
-            Text("Sri Harmandir Sahib").font(.system(size: 9.5)).foregroundStyle(.secondary)
-                .lineLimit(1).padding(.top, 1)
+            Text(isToday ? "Sri Harmandir Sahib · \(shortDate ?? "")" : "Sri Harmandir Sahib")
+                .font(.system(size: 9.5, weight: isToday ? .medium : .regular))
+                .foregroundStyle(.secondary)
+                .lineLimit(1).minimumScaleFactor(0.8).padding(.top, 1)
             if let shown {
-                if let status {
-                    Text(status).font(.system(size: 9.5, weight: .medium)).foregroundStyle(.secondary)
-                        .lineLimit(1).minimumScaleFactor(0.8).padding(.top, 2)
+                if let smallNote {
+                    Text(smallNote)
+                        .font(.system(size: 9, weight: .medium))
+                        .foregroundStyle(AccentPalette.brandDefault.accentText)
+                        .lineLimit(1).minimumScaleFactor(0.75).padding(.top, 2)
                 }
-                Spacer(minLength: 4)
-                if let verse {
-                    ViewThatFits(in: .vertical) {
-                        ForEach([16, 15, 14, 13, 12] as [CGFloat], id: \.self) {
-                            gurmukhi(verse, size: $0, lineSpacing: 2)
+                Spacer(minLength: 3)
+                ViewThatFits(in: .vertical) {
+                    ForEach(Array(smallLines.enumerated()), id: \.offset) { _, c in
+                        ForEach([15, 14, 13] as [CGFloat], id: \.self) { size in
+                            VStack(alignment: .leading, spacing: 1) {
+                                gurmukhi(c.text, size: size, lineSpacing: 1)
+                                if c.rahao {
+                                    Text("ਰਹਾਉ · refrain").font(.system(size: 8.5)).foregroundStyle(.secondary)
+                                        .accessibilityHidden(true)
+                                }
+                            }
                         }
-                        Color.clear.frame(height: 0)
                     }
-                    .opacity(isCurrent ? 1 : 0.55)
+                    Text(shown.ang == nil ? "Tap to read" : "Tap to read the shabad")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(AccentPalette.brandDefault.accentText)
                 }
-                Spacer(minLength: 4)
+                Spacer(minLength: 3)
                 if let ang = shown.ang {
                     Citation(ang: ang, size: Self.citationSize(family))
-                }
-                if let shortDate {
-                    Text(shortDate)
-                        .font(.system(size: 9.5, weight: isToday ? .medium : .regular))
-                        .foregroundStyle(dateStyle)
-                        .lineLimit(1)
-                        .padding(.leading, 30).padding(.top, 2)
                 }
             } else {
                 Spacer(minLength: 4)
@@ -296,9 +315,14 @@ struct HukamnamaWidgetView: View {
     // MARK: Lock Screen
 
     private var angText: String? { shown?.ang.map { "Hukamnama · Ang \(String($0))" } }
+    /// "5 Dec" — the Lock Screen's mark that the Ang shown is not today's.
+    private var dayMonth: String? { shortDate.map { String($0.split(separator: " ").dropFirst().joined(separator: " ")) } }
 
     private var inline: some View {
-        Text(angText ?? "Hukamnama")
+        if case .delayed = entry.state, shown == nil { return Text("Hukamnama · \(Self.delayedText)") }
+        guard let ang = shown?.ang else { return Text("Hukamnama") }
+        if isToday { return Text("Hukamnama · Ang \(String(ang))") }
+        return Text("Hukamnama \(dayMonth ?? "") · Ang \(String(ang))")
     }
 
     private var circular: some View {
@@ -306,7 +330,8 @@ struct HukamnamaWidgetView: View {
             AccessoryWidgetBackground()
             if let ang = shown?.ang {
                 VStack(spacing: 0) {
-                    Text("Ang").font(.system(size: 9, weight: .medium))
+                    Text(isToday ? "Ang" : (dayMonth ?? "Ang")).font(.system(size: 9, weight: .medium))
+                        .minimumScaleFactor(0.7)
                     Text(String(ang)).font(.system(size: 16, weight: .semibold)).minimumScaleFactor(0.6)
                 }
             } else {
