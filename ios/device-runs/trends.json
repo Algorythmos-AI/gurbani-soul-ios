@@ -797,6 +797,108 @@
           37.342
         ]
       ]
+    },
+    {
+      "version": "1.7.8",
+      "run_id": "20261205T2153Z-d36fc79",
+      "verdict": "PASS",
+      "d10": {
+        "cold": 0.446,
+        "warm": 0.33
+      },
+      "d10_method": "out-of-xctest",
+      "d10_xctest_pre_main": {
+        "cold": 0.247,
+        "warm": 0.173
+      },
+      "suite_seconds": {
+        "unit": 41,
+        "ui": 3170,
+        "checklist": 311,
+        "rerun": 26
+      },
+      "slowest": [
+        [
+          "SGGSUITests/testCaptureScreens()",
+          329.819
+        ],
+        [
+          "SGGSUITests/testSwipeRunAfterJumpRendersContent()",
+          291.244
+        ],
+        [
+          "SGGSUITests/testVerifyShowsVerdict()",
+          183.39
+        ],
+        [
+          "SGGSUITests/testExploreFeatures()",
+          130.156
+        ],
+        [
+          "SGGSUITests/testLineageAndVaars()",
+          118.05
+        ],
+        [
+          "DeviceChecklistTests/testD6ClearHistoryCancelThenConfirmKeepsEverythingElse()",
+          106.155
+        ],
+        [
+          "SGGSUITests/testYourThemesCountsSavedVerses()",
+          85.929
+        ],
+        [
+          "DeviceChecklistTests/testD3RenderingLightAndDarkAtAX3()",
+          73.517
+        ],
+        [
+          "SGGSUITests/testContinuationPillGoesToNextAng()",
+          71.21
+        ],
+        [
+          "SGGSUITests/testVaarsWeave()",
+          70.778
+        ],
+        [
+          "DeviceChecklistTests/testD2CopyIsVerbatimWithSaroopOnAndOff()",
+          70.508
+        ],
+        [
+          "SGGSUITests/testNitnemOpensJapjiAndCompletes()",
+          52.669
+        ],
+        [
+          "SGGSUITests/testThemeListStatesItsTrueTotal()",
+          50.598
+        ],
+        [
+          "SGGSUITests/testCaptureJaapPauri79()",
+          50.18
+        ],
+        [
+          "SGGSUITests/testVoicesNavigationAndCountAgreement()",
+          46.285
+        ],
+        [
+          "SGGSUITests/testConstellation()",
+          43.796
+        ],
+        [
+          "SGGSUITests/testSavedVerseRoundTrip()",
+          40.372
+        ],
+        [
+          "SGGSUITests/testJourneyClearsReadingHistory()",
+          40.286
+        ],
+        [
+          "SGGSUITests/testPrivacyPolicyReachableFromMore()",
+          39.286
+        ],
+        [
+          "SGGSUITests/testRaagPageFromTheIndex()",
+          37.136
+        ]
+      ]
     }
   ]
 }
