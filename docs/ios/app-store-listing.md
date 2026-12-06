@@ -113,7 +113,7 @@ are banis it does contain. `ios/tests/test_ios_gates.py` lints this section.)
 
 ## What's New
 
-For version 1.7.9 (covers everything since 1.7.8). Draft, awaiting the owner's approval. Rewritten for every version; limit 4000 characters. Every version's text is kept in [`whats-new/`](whats-new/README.md).
+For version 1.7.9 (covers everything since 1.7.8). Approved by the owner 2026-12-06. Rewritten for every version; limit 4000 characters. Every version's text is kept in [`whats-new/`](whats-new/README.md).
 
 > The Hukamnama and Raag widgets are clearer.
 >
