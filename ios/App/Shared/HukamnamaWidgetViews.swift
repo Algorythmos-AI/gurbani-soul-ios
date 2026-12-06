@@ -257,6 +257,17 @@ struct HukamnamaWidgetView: View {
         return out
     }
 
+    /// Each candidate line at each size, best first, with an id unique across the whole list.
+    private var smallTries: [(id: Int, text: String, rahao: Bool, size: CGFloat)] {
+        var out: [(id: Int, text: String, rahao: Bool, size: CGFloat)] = []
+        for (i, c) in smallLines.enumerated() {
+            for (j, size) in ([15, 14, 13] as [CGFloat]).enumerated() {
+                out.append((id: i * 10 + j, text: c.text, rahao: c.rahao, size: size))
+            }
+        }
+        return out
+    }
+
     /// The note under the head when the verse shown is not today's: whose day it is, and why.
     private var smallNote: String? {
         guard !isToday, let shortDate else { return nil }
@@ -284,14 +295,13 @@ struct HukamnamaWidgetView: View {
                 }
                 Spacer(minLength: 3)
                 ViewThatFits(in: .vertical) {
-                    ForEach(Array(smallLines.enumerated()), id: \.offset) { _, c in
-                        ForEach([15, 14, 13] as [CGFloat], id: \.self) { size in
-                            VStack(alignment: .leading, spacing: 1) {
-                                gurmukhi(c.text, size: size, lineSpacing: 1)
-                                if c.rahao {
-                                    Text("ਰਹਾਉ · refrain").font(.system(size: 8.5)).foregroundStyle(.secondary)
-                                        .accessibilityHidden(true)
-                                }
+                    // one flat list with unique ids: ViewThatFits traps on repeated child ids
+                    ForEach(smallTries, id: \.id) { t in
+                        VStack(alignment: .leading, spacing: 1) {
+                            gurmukhi(t.text, size: t.size, lineSpacing: 1)
+                            if t.rahao {
+                                Text(Self.rahaoLabel).font(.system(size: 8.5)).foregroundStyle(.secondary)
+                                    .accessibilityHidden(true)
                             }
                         }
                     }
