@@ -69,7 +69,10 @@ struct HukamnamaWidgetView: View {
 
     var body: some View {
         content
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            // The canvas is fixed. Past xxxLarge nothing fits; on the small size (148 pt on an
+            // iPhone SE) anything above the default pushes the full citation off the edge
+            // (HukamnamaWidgetRenderTests, se-small xxxLarge). The shabad it opens scales freely.
+            .dynamicTypeSize(family == .systemSmall ? ...DynamicTypeSize.large : ...DynamicTypeSize.xxxLarge)
             .widgetURL(url)
     }
 
