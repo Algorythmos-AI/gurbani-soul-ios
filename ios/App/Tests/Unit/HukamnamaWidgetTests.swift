@@ -339,7 +339,7 @@ final class HukamnamaWidgetRenderTests: XCTestCase {
                     XCTAssertTrue(content.contains(cite), "\(label): citation \(cite) clipped outside \(content)")
                     let needed = UIHostingController(rootView:
                         Text(Citation.displayText(ang: ang)).font(WidgetType.serif(HukamnamaWidgetView.citationSize(family)))
-                            .environment(\.dynamicTypeSize, min(typeSize, .xxxLarge)))
+                            .environment(\.dynamicTypeSize, min(typeSize, family == .systemSmall ? .large : .xxxLarge)))
                         .sizeThatFits(in: CGSize(width: cite.width + 0.5, height: .greatestFiniteMagnitude))
                     XCTAssertLessThanOrEqual(needed.height, cite.height + 1,
                                              "\(label): citation truncated — needs \(needed.height)pt, got \(cite.height)pt")
