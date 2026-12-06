@@ -24,6 +24,9 @@ struct HukamnamaWidgetView: View {
     static let emptyText = "Turn on the Hukamnama in Gurbani Soul."
     static let notYetText = "Not yet published today"
     static let delayedText = "Delayed today"
+    /// The small size's dated note (with " · <date>"), proposal H1/H2.
+    static let notYetShort = "Not yet published"
+    static let delayedShort = "Delayed"
     /// The sheet's own label under the refrain (`LineRow`), reused so the two read alike.
     static let rahaoLabel = "ਰਹਾਉ · refrain"
 
@@ -66,7 +69,10 @@ struct HukamnamaWidgetView: View {
 
     var body: some View {
         content
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            // The canvas is fixed. Past xxxLarge nothing fits; on the small size (148 pt on an
+            // iPhone SE) anything above the default pushes the full citation off the edge
+            // (HukamnamaWidgetRenderTests, se-small xxxLarge). The shabad it opens scales freely.
+            .dynamicTypeSize(family == .systemSmall ? ...DynamicTypeSize.large : ...DynamicTypeSize.xxxLarge)
             .widgetURL(url)
     }
 
@@ -97,6 +103,7 @@ struct HukamnamaWidgetView: View {
     }
 
     @ViewBuilder private var dateAndStatus: some View {
+        let status = shown == nil ? nil : self.status   // with nothing stored the body says it
         if dateLabel != nil || status != nil {
             HStack(spacing: 0) {
                 if let dateLabel {
@@ -151,8 +158,12 @@ struct HukamnamaWidgetView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// Nothing to show. A store that is truly empty asks to turn the feature on; a not-yet or
+    /// delayed day with nothing stored (a fresh install) says that, never "Turn on" (proposal H4).
+    private var emptyMessage: String { status ?? Self.emptyText }
+
     private var emptyBody: some View {
-        Text(Self.emptyText).font(.system(size: 13)).foregroundStyle(.secondary)
+        Text(emptyMessage).font(.system(size: 13)).foregroundStyle(.secondary)
     }
 
     // MARK: Large — the opening verse, its transliteration, and the ਰਹਾਉ
@@ -248,7 +259,7 @@ struct HukamnamaWidgetView: View {
 
     // MARK: Small — one whole verse line, dated
 
-    /// The small size's verse candidates, best first: the opening verse, then each ਰਹਾឧ line on
+    /// The small size's verse candidates, best first: the opening verse, then each ਰਹਾਉ line on
     /// its own (marked as the refrain). Every candidate is a whole corpus line, never a fragment.
     private var smallLines: [(text: String, rahao: Bool)] {
         guard let verse else { return [] }
@@ -268,11 +279,15 @@ struct HukamnamaWidgetView: View {
         return out
     }
 
-    /// The note under the head when the verse shown is not today's: whose day it is, and why.
+    /// The gold note that takes the place line's room when the verse shown is not today's:
+    /// whose day it is, and why (approved 2026-12-06, proposal H1/H2).
     private var smallNote: String? {
         guard !isToday, let shortDate else { return nil }
-        if let status { return "\(status) · showing \(shortDate)" }
-        return "Showing \(shortDate)"
+        switch entry.state {
+        case .notYet: return "\(Self.notYetShort) · \(shortDate)"
+        case .delayed: return "\(Self.delayedShort) · \(shortDate)"
+        default: return "Showing \(shortDate)"
+        }
     }
 
     private var small: some View {
@@ -282,17 +297,19 @@ struct HukamnamaWidgetView: View {
                 Spacer(minLength: 2)
                 Mark(size: 13).widgetAccentable()
             }
-            Text(isToday ? "Sri Harmandir Sahib · \(shortDate ?? "")" : "Sri Harmandir Sahib")
-                .font(.system(size: 9.5, weight: isToday ? .medium : .regular))
-                .foregroundStyle(.secondary)
-                .lineLimit(1).minimumScaleFactor(0.8).padding(.top, 1)
-            if let shown {
-                if let smallNote {
-                    Text(smallNote)
-                        .font(.system(size: 9, weight: .medium))
+            // one line under the name, always: the place and today's date, or the gold dated note
+            Group {
+                if shown != nil, let smallNote {
+                    Text(smallNote).font(.system(size: 9.5, weight: .medium))
                         .foregroundStyle(AccentPalette.brandDefault.accentText)
-                        .lineLimit(1).minimumScaleFactor(0.75).padding(.top, 2)
+                } else {
+                    Text(isToday ? "Sri Harmandir Sahib · \(shortDate ?? "")" : "Sri Harmandir Sahib")
+                        .font(.system(size: 9.5, weight: isToday ? .medium : .regular))
+                        .foregroundStyle(.secondary)
                 }
+            }
+            .lineLimit(1).minimumScaleFactor(0.8).padding(.top, 1)
+            if let shown {
                 Spacer(minLength: 3)
                 ViewThatFits(in: .vertical) {
                     // one flat list with unique ids: ViewThatFits traps on repeated child ids
@@ -315,7 +332,7 @@ struct HukamnamaWidgetView: View {
                 }
             } else {
                 Spacer(minLength: 4)
-                Text(Self.emptyText).font(.system(size: 12)).foregroundStyle(.secondary)
+                Text(emptyMessage).font(.system(size: 12)).foregroundStyle(.secondary)
                 Spacer(minLength: 4)
             }
         }
@@ -324,16 +341,19 @@ struct HukamnamaWidgetView: View {
 
     // MARK: Lock Screen
 
-    private var angText: String? { shown?.ang.map { "Hukamnama · Ang \(String($0))" } }
     /// "5 Dec" — the Lock Screen's mark that the Ang shown is not today's.
     private var dayMonth: String? { shortDate.map { String($0.split(separator: " ").dropFirst().joined(separator: " ")) } }
 
-    private var inline: some View {
-        if case .delayed = entry.state, shown == nil { return Text("Hukamnama · \(Self.delayedText)") }
-        guard let ang = shown?.ang else { return Text("Hukamnama") }
-        if isToday { return Text("Hukamnama · Ang \(String(ang))") }
-        return Text("Hukamnama \(dayMonth ?? "") · Ang \(String(ang))")
+    /// The Lock Screen's title: "Hukamnama · Ang 696" today, "Hukamnama 4 Dec · Ang 696" for an
+    /// earlier day, so the two never read alike (proposal H3).
+    private var lockTitle: String {
+        if case .delayed = entry.state, shown == nil { return "Hukamnama · \(Self.delayedText)" }
+        guard let ang = shown?.ang else { return "Hukamnama" }
+        if isToday { return "Hukamnama · Ang \(String(ang))" }
+        return "Hukamnama \(dayMonth ?? "") · Ang \(String(ang))"
     }
+
+    private var inline: some View { Text(lockTitle) }
 
     private var circular: some View {
         ZStack {
@@ -352,7 +372,8 @@ struct HukamnamaWidgetView: View {
 
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(angText ?? "Hukamnama").font(.system(size: 13, weight: .semibold)).widgetAccentable()
+            Text(lockTitle).font(.system(size: 13, weight: .semibold))
+                .lineLimit(1).minimumScaleFactor(0.8).widgetAccentable()
             ViewThatFits(in: .vertical) {
                 if let verse, isCurrent {
                     ForEach([14, 13, 12] as [CGFloat], id: \.self) { size in

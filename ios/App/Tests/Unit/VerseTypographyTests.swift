@@ -24,9 +24,16 @@ final class VerseTypographyTests: XCTestCase {
 
     func testClosingMarkerCannotBeOrphaned() {
         let shown = VerseTypography.bindingClosingMarkers("ਹੈ ਭੀ ਸਚੁ ਨਾਨਕ ਹੋਸੀ ਭੀ ਸਚੁ ॥੧॥")
-        XCTAssertTrue(shown.hasSuffix("ਸਚੁ\(nbsp)॥੧॥"))
+        XCTAssertTrue(shown.hasSuffix("ਸਚੁ\(nbsp)॥\u{2060}੧\u{2060}॥"))
         let rahao = VerseTypography.bindingClosingMarkers("ਪ੍ਰਗਟਿਆ ਸਭ ਮਹਿ ਲਿਖਿਆ ਧੁਰ ਕਾ ॥ ਰਹਾਉ ॥")
         XCTAssertTrue(rahao.hasSuffix("ਕਾ\(nbsp)॥\(nbsp)ਰਹਾਉ\(nbsp)॥"))
+    }
+
+    /// "॥੧॥ ਰਹਾਉ ॥" never breaks inside "॥੧॥" (a lone "॥" ended a line in the large widget).
+    func testNoBreakInsideAMarkerToken() {
+        let shown = VerseTypography.bindingClosingMarkers("ਇਹੈ ਤੁਹਾਰੋ ਬੀਤ ॥੧॥ ਰਹਾਉ ॥")
+        XCTAssertTrue(shown.hasSuffix("ਬੀਤ\(nbsp)॥\u{2060}੧\u{2060}॥\(nbsp)ਰਹਾਉ\(nbsp)॥"), shown)
+        XCTAssertEqual(shown.replacingOccurrences(of: "\u{2060}", with: ""), "ਇਹੈ ਤੁਹਾਰੋ ਬੀਤ ॥੧॥ ਰਹਾਉ ॥")
     }
 
     func testAllMarkerLineIsLeftAlone() {
