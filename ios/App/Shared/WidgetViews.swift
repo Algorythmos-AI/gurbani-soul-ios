@@ -347,32 +347,52 @@ struct RaagNowView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    /// The eight watches, compact, the current one on a faint gold row.
+    /// Column labels over the watch list: the number at the right is how many raags the
+    /// Granth assigns to that watch (the dots on the ring), so it is named, not left bare.
+    static let watchHeader = (watch: "Watch", hours: "Hours", raags: "Raags")
+
+    private func watchRow<A: View, B: View, C: View, D: View>(_ a: A, _ b: B, _ c: C, _ d: D) -> some View {
+        HStack(spacing: 6) {
+            a.frame(width: 18, alignment: .leading)
+            b
+            Spacer(minLength: 4)
+            c
+            d.frame(width: 34, alignment: .trailing)
+        }
+        .padding(.horizontal, 6)
+    }
+
+    /// The eight watches, the current one on a faint gold row. Rows share the height left under
+    /// the dial, so the list ends at the widget's foot instead of leaving a gap below P8.
     private var watchList: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: 0) {
+            watchRow(Text(""), Text(Self.watchHeader.watch), Text(Self.watchHeader.hours), Text(Self.watchHeader.raags))
+                .font(.system(size: 8.5, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .padding(.bottom, 2)
+                .accessibilityHidden(true)
             ForEach(1...8, id: \.self) { p in
                 let current = p == entry.pahar
                 let n = entry.beads[p] ?? 0
-                HStack(spacing: 6) {
+                watchRow(
                     Text("P\(p)").font(.system(size: 9, weight: .bold)).monospacedDigit()
-                        .foregroundStyle(current ? palette.accentText : .secondary)
-                        .frame(width: 18, alignment: .leading)
+                        .foregroundStyle(current ? palette.accentText : .secondary),
                     Text(Pahar.label(p)).font(.system(size: 10, weight: current ? .semibold : .regular))
-                        .lineLimit(1).minimumScaleFactor(0.8)
-                    Spacer(minLength: 4)
+                        .lineLimit(1).minimumScaleFactor(0.8),
                     Text(PaharFormat.window(entry.windows[p - 1], on: entry.date, tz: entry.timeZone))
                         .font(.system(size: 9)).monospacedDigit().foregroundStyle(.secondary)
-                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .lineLimit(1).minimumScaleFactor(0.8),
                     Text(n == 0 ? (p == 7 ? "silent" : "—") : "\(n)")
-                        .font(.system(size: 9, weight: .medium)).monospacedDigit()
-                        .foregroundStyle(.secondary)
-                        .frame(width: 30, alignment: .trailing)
-                }
-                .padding(.horizontal, 6).padding(.vertical, 1)
+                        .font(.system(size: 9, weight: current ? .semibold : .medium)).monospacedDigit()
+                        .foregroundStyle(current ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                )
+                .frame(maxHeight: 22)
+                .frame(maxHeight: .infinity)
                 .background(current ? palette.accentFill.opacity(0.16) : .clear,
                             in: RoundedRectangle(cornerRadius: 5, style: .continuous))
             }
         }
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     private var circular: some View {

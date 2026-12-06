@@ -7,6 +7,14 @@ import WidgetKit
 // and its face in every family. The verse is the corpus-generated fixture
 // (Tests/Fixtures/hukamnama-entry.json, ios/tools/hukamnama_fixture.py), never hand-typed.
 
+/// The real 5 Dec 2026 entry, captured verbatim from GET /v1/hukamnama/2026-12-05 (Ang 696): a
+/// typical twelve-word opening, longer than the generated fixture's. Never hand-typed.
+private func realEntry() throws -> HukamnamaEntry {
+    let url = try XCTUnwrap(Bundle(for: HukamnamaTimelineTests.self).url(forResource: "hukamnama-2026-12-05", withExtension: "json"),
+                            "fixture hukamnama-2026-12-05.json missing from the test bundle")
+    return try HukamnamaStore.decoder.decode(HukamnamaEntry.self, from: Data(contentsOf: url))
+}
+
 private func fixtureEntry() throws -> HukamnamaEntry {
     let url = try XCTUnwrap(Bundle(for: HukamnamaTimelineTests.self).url(forResource: "hukamnama-entry", withExtension: "json"),
                             "fixture hukamnama-entry.json missing from the test bundle")
@@ -155,8 +163,13 @@ final class HukamnamaWidgetRenderTests: XCTestCase {
         var noRahao = t; noRahao.rahaoGurmukhi = nil
         var longVerse = t   // a long opening (two corpus verses joined) must step down or drop, never cut
         longVerse.openingGurmukhi = [t.openingGurmukhi ?? "", t.rahaoLines.last ?? ""].joined(separator: " ")
+        let real = try realEntry()
         return [
             ("today", .init(date: now, state: .today(t), verseShown: true)),
+            ("real-today", .init(date: now, state: .today(real), verseShown: true)),
+            ("real-notyet", .init(date: now, state: .notYet(previous: real), verseShown: true)),
+            ("real-delayed", .init(date: now, state: .delayed(previous: real), verseShown: true)),
+            ("notyet-none", .init(date: now, state: .notYet(previous: nil), verseShown: false)),
             ("opens-rahao", .init(date: now, state: .today(opensWithRahao), verseShown: true)),
             ("no-rahao", .init(date: now, state: .today(noRahao), verseShown: true)),
             ("long", .init(date: now, state: .today(longVerse), verseShown: true)),
@@ -186,7 +199,9 @@ final class HukamnamaWidgetRenderTests: XCTestCase {
         try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
         for (stateName, e) in try states() {
             for (family, size, name) in families {
-                for dark in [false, true] {
+                // the Lock Screen draws its families one way only (light on its dark ground)
+                let accessory = [.accessoryCircular, .accessoryRectangular, .accessoryInline].contains(family)
+                for dark in accessory ? [true] : [false, true] {
                     let r = ImageRenderer(content: face(e, family: family, size: size, dark: dark))
                     r.scale = 3
                     let img = try XCTUnwrap(r.uiImage, "hukamnama \(name) \(stateName) failed to render")

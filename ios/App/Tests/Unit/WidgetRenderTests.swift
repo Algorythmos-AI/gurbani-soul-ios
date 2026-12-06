@@ -234,6 +234,8 @@ final class WidgetRenderTests: XCTestCase {
                     let img = try XCTUnwrap(render(entry, family: family, size: size, dark: dark),
                                             "\(name) \(mode) \(dark ? "dark" : "light") failed to render")
                     XCTAssertGreaterThan(img.size.width, 0)
+                    let shot = XCTAttachment(image: img)      // in the result bundle, for design review
+                    shot.name = "raagnow-\(name)-\(mode)-\(dark ? "dark" : "light")"; shot.lifetime = .keepAlways; add(shot)
                     if let png = img.pngData() {
                         try png.write(to: out.appendingPathComponent("raagnow-\(name)-\(mode)-\(dark ? "dark" : "light").png"))
                     }
