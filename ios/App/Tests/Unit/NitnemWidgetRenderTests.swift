@@ -46,6 +46,10 @@ final class NitnemWidgetRenderTests: XCTestCase {
                 for dark in WidgetRenderTests.schemes(family) {
                     let img = render(e, family: family, size: size, dark: dark)
                     XCTAssertNotNil(img, "\(name) \(tag) dark=\(dark) failed to render")
+                    if let img {   // in the result bundle, for design review without a simulator
+                        let a = XCTAttachment(image: img); a.name = "nitnem-\(name)-\(tag)-\(dark ? "dark" : "light")"
+                        a.lifetime = .keepAlways; add(a)
+                    }
                     if let dir, let png = img?.pngData() {
                         try? png.write(to: URL(fileURLWithPath: "\(dir)/nitnem_\(name)_\(tag)_\(dark ? "dark" : "light").png"))
                     }

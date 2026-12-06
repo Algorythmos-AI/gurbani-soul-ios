@@ -22,7 +22,10 @@ enum VerseTypography {
         var firstMarker = tokens.count
         while firstMarker > 0, isMarker(tokens[firstMarker - 1]) { firstMarker -= 1 }
         guard firstMarker < tokens.count, firstMarker > 0 else { return line }
-        let tail = tokens[(firstMarker - 1)...].joined(separator: unbreakableSpace)
+        // inside a marker token too ("॥੧॥"): UAX #14 allows a break after a danda, which
+        // left a lone "॥" at a line's end and "੧॥ ਰਹਾਉ ॥" below it
+        let tail = ([tokens[firstMarker - 1]] + tokens[firstMarker...].map(joiningScalars))
+            .joined(separator: unbreakableSpace)
         tokens.removeSubrange((firstMarker - 1)...)
         tokens.append(tail)
         return tokens.joined(separator: " ")
@@ -40,6 +43,13 @@ enum VerseTypography {
             }
         }
         return hasNumeral
+    }
+
+    /// A marker token with a WORD JOINER between its characters, so it cannot break inside.
+    /// ਰਹਾਉ is a word and is left as it is.
+    static func joiningScalars(_ token: String) -> String {
+        guard token != "ਰਹਾਉ" else { return token }
+        return token.unicodeScalars.map { String($0) }.joined(separator: "\u{2060}")
     }
 
     static func isMarker(_ token: String) -> Bool {
