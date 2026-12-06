@@ -582,6 +582,20 @@
       "sdk": "iphoneos27.0",
       "uploaded_at": "2026-12-04T10:03:31Z",
       "note": "App Store build for App Review, archived locally at tag v1.7.8: the most recent Hukamnama is shown before today's is published, and the daily notification can be turned on from the Hukamnama card or page (production API https://api.gurbanisoul.com). Release shows the Hukamnama, so no testflight follow-up is needed (ledger followup: ok). db_sha256 d56c18d2 is this Mac's SQLite bytes, same as 1.7.7; same dataset, scripture byte-identical."
+    },
+    {
+      "version": "1.7.9",
+      "build": 1,
+      "source_commit": "34314eba616f7a5cdd3f40714dff946cc4dbdba3",
+      "platform_commit": "d839048ca2fb51c0b435411ef695c391cd5e3cd9",
+      "dataset_commit": "ff6f63397ba98f617e04ca0d0a63c7076fa3a866",
+      "profile": "public",
+      "channel": "appstore",
+      "db_sha256": "d56c18d2d3bc6664fc7e3472bc5850533bf003a29a0ea1946717bfaecdc09fa6",
+      "xcode": "27.0",
+      "sdk": "iphoneos27.0",
+      "uploaded_at": "2026-12-06T11:46:22Z",
+      "note": null
     }
   ]
 }
