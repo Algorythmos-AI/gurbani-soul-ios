@@ -219,9 +219,89 @@ final class HukamnamaWidgetRenderTests: XCTestCase {
         }
     }
 
+    /// RGBA bytes of a render, for the state gate below.
+    private func pixels(_ img: UIImage) -> [UInt8]? {
+        guard let cg = img.cgImage else { return nil }
+        var bytes = [UInt8](repeating: 0, count: cg.width * cg.height * 4)
+        let ok = bytes.withUnsafeMutableBytes { buf -> Bool in
+            guard let ctx = CGContext(data: buf.baseAddress, width: cg.width, height: cg.height, bitsPerComponent: 8,
+                                      bytesPerRow: cg.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height)); return true
+        }
+        return ok ? bytes : nil
+    }
+
+    /// States a reader must be able to tell apart render visibly apart, in every family — today's
+    /// Hukamnama never looks like an earlier day's, and an earlier day never like "nothing yet".
+    /// (1.7.8's inline and circular drew today, current and not-yet identically.) The only pairs
+    /// allowed to match are listed, with the reason.
+    func testStatesThatMeanDifferentThingsLookDifferent() throws {
+        let real = try realEntry()
+        let now = ist(real.amritsarDate, 9)
+        let states: [String: HukamnamaTimeline.Entry] = [
+            "today": .init(date: now, state: .today(real), verseShown: true),
+            "current": .init(date: now, state: .current(real), verseShown: true),
+            "notyet": .init(date: now, state: .notYet(previous: real), verseShown: true),
+            "delayed": .init(date: now, state: .delayed(previous: real), verseShown: true),
+            "empty": .init(date: now, state: .empty, verseShown: false),
+        ]
+        // The Lock Screen's inline and circular have room for the date only, not the reason:
+        // not-yet, delayed and current all read "<date> · Ang N" there (the rectangular and Home
+        // Screen sizes say which). Never today's — that pair is gated.
+        let allowedSame: Set<String> = ["inline:current=notyet", "inline:current=delayed", "inline:delayed=notyet",
+                                        "circular:current=notyet", "circular:current=delayed", "circular:delayed=notyet"]
+        let names = states.keys.sorted()
+        for (family, size, fname) in families {
+            var px: [String: [UInt8]] = [:]
+            for (k, e) in states {
+                let r = ImageRenderer(content: face(e, family: family, size: size, dark: true)); r.scale = 2
+                px[k] = try XCTUnwrap(r.uiImage.flatMap(pixels), "\(fname) \(k)")
+            }
+            for (i, a) in names.enumerated() {
+                for b in names[(i + 1)...] {
+                    let pa = try XCTUnwrap(px[a]), pb = try XCTUnwrap(px[b])
+                    let differing = zip(stride(from: 0, to: pa.count, by: 4), stride(from: 0, to: pb.count, by: 4))
+                        .filter { (x, y) in (0..<4).contains { pa[x + $0] != pb[y + $0] } }.count
+                    let same = Double(differing) / Double(pa.count / 4) < 0.001
+                    let key = "\(fname):\(a)=\(b)"
+                    if allowedSame.contains(key) { continue }
+                    XCTAssertFalse(same, "\(key): these states mean different things but render the same")
+                }
+            }
+        }
+    }
+
+    /// The real twelve-word day at the smallest Home Screen sizes (iPhone SE, 375-pt screen) and
+    /// the largest type the widget honours: it composes, and the small size still shows a verse
+    /// line or the tap prompt — never an empty middle.
+    func testSmallestSizesAndLargestType() throws {
+        let real = try realEntry()
+        let now = ist(real.amritsarDate, 9)
+        let se: [(WidgetFamily, CGSize, String)] = [
+            (.systemSmall, CGSize(width: 148, height: 148), "se-small"),
+            (.systemMedium, CGSize(width: 321, height: 148), "se-medium"),
+            (.systemLarge, CGSize(width: 321, height: 324), "se-large"),
+        ]
+        for (stateName, state) in [("today", HukamnamaTimeline.State.today(real)), ("notyet", .notYet(previous: real))] {
+            let e = HukamnamaTimeline.Entry(date: now, state: state, verseShown: true)
+            for (family, size, name) in se + Array(families.prefix(3)) {
+                for typeSize in [DynamicTypeSize.large, .xxxLarge] {
+                    let r = ImageRenderer(content: face(e, family: family, size: size, dark: false, typeSize: typeSize))
+                    r.scale = 3
+                    let img = try XCTUnwrap(r.uiImage, "\(name) \(stateName) \(typeSize)")
+                    let a = XCTAttachment(image: img)
+                    a.name = "hukamnama-\(name)-real-\(stateName)-\(typeSize == .large ? "default" : "xxxl")"
+                    a.lifetime = .keepAlways; add(a)
+                }
+            }
+        }
+    }
+
     func testCopyNeverCallsItTheHukamOfTheDay() {
         // G3 R6, both ways round
         for s in [HukamnamaWidgetView.name, HukamnamaWidgetView.emptyText, HukamnamaWidgetView.rahaoLabel,
+                  HukamnamaWidgetView.notYetShort, HukamnamaWidgetView.delayedShort,
                   HukamnamaWidgetView.notYetText, HukamnamaWidgetView.delayedText] {
             XCTAssertFalse(s.localizedCaseInsensitiveContains("of the day"), s)
         }
@@ -235,7 +315,10 @@ final class HukamnamaWidgetRenderTests: XCTestCase {
         for ang in [673, 1429] {
             e.ang = ang
             let entry = HukamnamaTimeline.Entry(date: .now, state: .today(e), verseShown: true)
-            for (family, size, name) in families.prefix(3) {
+            let se: [(WidgetFamily, CGSize, String)] = [(.systemSmall, CGSize(width: 148, height: 148), "se-small"),
+                                                        (.systemMedium, CGSize(width: 321, height: 148), "se-medium"),
+                                                        (.systemLarge, CGSize(width: 321, height: 324), "se-large")]
+            for (family, size, name) in Array(families.prefix(3)) + se {
                 for typeSize in [DynamicTypeSize.large, .xxxLarge, .accessibility1, .accessibility2] {
                     let label = "hukamnama \(name) Ang \(ang) \(typeSize)"
                     let probe = FrameProbe()

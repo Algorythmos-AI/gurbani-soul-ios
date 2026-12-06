@@ -76,6 +76,8 @@ final class HukamWidgetRenderTests: XCTestCase {
                 let img = try XCTUnwrap(render(verse, family: family, size: size, dark: dark),
                                         "hukam \(name) \(dark ? "dark" : "light") failed to render")
                 XCTAssertGreaterThan(img.size.width, 0)
+                let a = XCTAttachment(image: img); a.name = "hukam-\(name)-\(dark ? "dark" : "light")"
+                a.lifetime = .keepAlways; add(a)
                 if let png = img.pngData() {
                     try png.write(to: out.appendingPathComponent("hukam-\(name)-\(dark ? "dark" : "light").png"))
                 }
