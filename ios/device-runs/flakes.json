@@ -3,7 +3,7 @@
   "_comment": "Derived by `device_run.py rebuild`. A flake event is an unexplained (cause unknown) failure that passed on a rerun; a test with 3 or more is chronic.",
   "tests": {
     "DeviceChecklistTests/testD10ColdAndWarmLaunchTimes()": {
-      "runs": 12,
+      "runs": 13,
       "fails": 3,
       "env_fails": 2,
       "fail_then_pass": 1,
@@ -21,7 +21,7 @@
       "chronic": false
     },
     "DeviceChecklistTests/testD11ResumeAndAnInterruptedVerify()": {
-      "runs": 11,
+      "runs": 12,
       "fails": 1,
       "env_fails": 0,
       "fail_then_pass": 1,
@@ -38,7 +38,7 @@
       "chronic": false
     },
     "DeviceChecklistTests/testD2CopyIsVerbatimWithSaroopOnAndOff()": {
-      "runs": 11,
+      "runs": 12,
       "fails": 2,
       "env_fails": 1,
       "fail_then_pass": 2,
@@ -56,7 +56,7 @@
       "chronic": false
     },
     "DeviceChecklistTests/testD6ClearHistoryCancelThenConfirmKeepsEverythingElse()": {
-      "runs": 11,
+      "runs": 12,
       "fails": 2,
       "env_fails": 1,
       "fail_then_pass": 2,
@@ -74,7 +74,7 @@
       "chronic": false
     },
     "HukamnamaUITests/testNotificationTapFromBackgroundOpensTheSheet()": {
-      "runs": 4,
+      "runs": 5,
       "fails": 1,
       "env_fails": 0,
       "fail_then_pass": 0,
@@ -91,7 +91,7 @@
       "chronic": false
     },
     "SGGSUITests/testBaniContentsJumpsToPauri()": {
-      "runs": 8,
+      "runs": 9,
       "fails": 1,
       "env_fails": 0,
       "fail_then_pass": 1,
@@ -108,7 +108,7 @@
       "chronic": false
     },
     "SGGSUITests/testCaptureJaapPauri79()": {
-      "runs": 8,
+      "runs": 9,
       "fails": 1,
       "env_fails": 0,
       "fail_then_pass": 1,
@@ -125,7 +125,7 @@
       "chronic": false
     },
     "SGGSUITests/testCaptureScreens()": {
-      "runs": 8,
+      "runs": 9,
       "fails": 1,
       "env_fails": 1,
       "fail_then_pass": 1,
@@ -142,7 +142,7 @@
       "chronic": false
     },
     "SGGSUITests/testExploreFeatures()": {
-      "runs": 7,
+      "runs": 8,
       "fails": 1,
       "env_fails": 0,
       "fail_then_pass": 1,
@@ -159,7 +159,7 @@
       "chronic": false
     },
     "SGGSUITests/testForgetLocationReturnsToTheLocationCard()": {
-      "runs": 9,
+      "runs": 10,
       "fails": 1,
       "env_fails": 0,
       "fail_then_pass": 0,
@@ -176,7 +176,7 @@
       "chronic": false
     },
     "SGGSUITests/testGutkaSwitchTogglesTheLayout()": {
-      "runs": 8,
+      "runs": 9,
       "fails": 1,
       "env_fails": 0,
       "fail_then_pass": 1,
@@ -193,7 +193,7 @@
       "chronic": false
     },
     "SGGSUITests/testIndexContinueCardResumes()": {
-      "runs": 8,
+      "runs": 9,
       "fails": 1,
       "env_fails": 0,
       "fail_then_pass": 1,
@@ -210,7 +210,7 @@
       "chronic": false
     },
     "SGGSUITests/testInsights()": {
-      "runs": 8,
+      "runs": 9,
       "fails": 1,
       "env_fails": 0,
       "fail_then_pass": 1,
@@ -227,7 +227,7 @@
       "chronic": false
     },
     "SGGSUITests/testInsightsVisualizations()": {
-      "runs": 7,
+      "runs": 8,
       "fails": 1,
       "env_fails": 0,
       "fail_then_pass": 1,
@@ -244,7 +244,7 @@
       "chronic": false
     },
     "SGGSUITests/testLineageAndVaars()": {
-      "runs": 9,
+      "runs": 10,
       "fails": 3,
       "env_fails": 2,
       "fail_then_pass": 2,
@@ -262,7 +262,7 @@
       "chronic": false
     },
     "SGGSUITests/testLiveActivityToggleDefaultsOff()": {
-      "runs": 8,
+      "runs": 9,
       "fails": 1,
       "env_fails": 0,
       "fail_then_pass": 1,
@@ -279,7 +279,7 @@
       "chronic": false
     },
     "SGGSUITests/testMyNitnemEditorOpens()": {
-      "runs": 7,
+      "runs": 8,
       "fails": 1,
       "env_fails": 0,
       "fail_then_pass": 1,
@@ -296,7 +296,7 @@
       "chronic": false
     },
     "SGGSUITests/testNitnemOpensJapjiAndCompletes()": {
-      "runs": 8,
+      "runs": 9,
       "fails": 1,
       "env_fails": 1,
       "fail_then_pass": 1,
@@ -313,7 +313,7 @@
       "chronic": false
     },
     "SGGSUITests/testNitnemRemindersScreenOpens()": {
-      "runs": 8,
+      "runs": 9,
       "fails": 1,
       "env_fails": 1,
       "fail_then_pass": 1,
@@ -330,7 +330,7 @@
       "chronic": false
     },
     "SGGSUITests/testPrivacyPolicyReachableFromMore()": {
-      "runs": 8,
+      "runs": 9,
       "fails": 1,
       "env_fails": 0,
       "fail_then_pass": 0,
@@ -347,7 +347,7 @@
       "chronic": false
     },
     "SGGSUITests/testRaagPageFromTheIndex()": {
-      "runs": 8,
+      "runs": 9,
       "fails": 1,
       "env_fails": 0,
       "fail_then_pass": 1,
@@ -364,7 +364,7 @@
       "chronic": false
     },
     "SGGSUITests/testReaderChromeReturnsOnScrollUp()": {
-      "runs": 8,
+      "runs": 9,
       "fails": 1,
       "env_fails": 0,
       "fail_then_pass": 1,
@@ -381,7 +381,7 @@
       "chronic": false
     },
     "SGGSUITests/testReaderJumpAndSwipe()": {
-      "runs": 8,
+      "runs": 9,
       "fails": 1,
       "env_fails": 0,
       "fail_then_pass": 1,
@@ -398,7 +398,7 @@
       "chronic": false
     },
     "SGGSUITests/testSavedVerseRoundTrip()": {
-      "runs": 9,
+      "runs": 10,
       "fails": 2,
       "env_fails": 0,
       "fail_then_pass": 1,
@@ -416,7 +416,7 @@
       "chronic": false
     },
     "SGGSUITests/testSearchOpensShabad()": {
-      "runs": 8,
+      "runs": 9,
       "fails": 1,
       "env_fails": 1,
       "fail_then_pass": 1,
@@ -433,7 +433,7 @@
       "chronic": false
     },
     "SGGSUITests/testSearchResultOpensShabadAtLine()": {
-      "runs": 7,
+      "runs": 8,
       "fails": 1,
       "env_fails": 0,
       "fail_then_pass": 1,
@@ -450,7 +450,7 @@
       "chronic": false
     },
     "SGGSUITests/testSehajFocusHidesChromeAndExits()": {
-      "runs": 8,
+      "runs": 9,
       "fails": 1,
       "env_fails": 0,
       "fail_then_pass": 1,
@@ -467,7 +467,7 @@
       "chronic": false
     },
     "SGGSUITests/testThemeListStatesItsTrueTotal()": {
-      "runs": 8,
+      "runs": 9,
       "fails": 1,
       "env_fails": 1,
       "fail_then_pass": 1,
@@ -484,7 +484,7 @@
       "chronic": false
     },
     "SGGSUITests/testThemesIndexSearchFindsByMeaningAndGurmukhi()": {
-      "runs": 9,
+      "runs": 10,
       "fails": 3,
       "env_fails": 1,
       "fail_then_pass": 3,
@@ -502,7 +502,7 @@
       "chronic": false
     },
     "SGGSUITests/testVerifyShowsVerdict()": {
-      "runs": 9,
+      "runs": 10,
       "fails": 2,
       "env_fails": 1,
       "fail_then_pass": 1,

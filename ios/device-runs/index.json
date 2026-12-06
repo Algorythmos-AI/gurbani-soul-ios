@@ -183,6 +183,20 @@
       "ios": "27.0.1",
       "d10_method": "out-of-xctest",
       "evidence_lost": false
+    },
+    {
+      "version": "1.7.8",
+      "run_id": "20261205T2153Z-d36fc79",
+      "path": "1.7.8/20261205T2153Z-d36fc79/summary.json",
+      "verdict": "PASS",
+      "origin": "device",
+      "commit": "321b1c2805b856c29378603489260cce154e0ff9",
+      "tree": "d36fc7972ba2ef32b4f6234319e441b57e37b7ff",
+      "started_at": "2026-12-05T21:53:32Z",
+      "device": "S-iPhone",
+      "ios": "27.2.1",
+      "d10_method": "out-of-xctest",
+      "evidence_lost": false
     }
   ]
 }

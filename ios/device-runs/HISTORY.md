@@ -7,6 +7,7 @@ pass a gate. `RECORDED` ones have their bundles published in the evidence reposi
 
 | Version | Run | Verdict | Tree | Device | Unit | UI | Checklist | D10 cold / warm (method) |
 |---|---|---|---|---|---|---|---|---|
+| 1.7.8 | [20261205T2153Z-d36fc79](1.7.8/20261205T2153Z-d36fc79/summary.md) | PASS | `d36fc79` | S-iPhone · iOS 27.2.1 | 546/0/0 | 90/0/15 | 12/12 | 0.45 s / 0.33 s (out-of-xctest) |
 | 1.7.7 | [20261126T1232Z-56bc308](1.7.7/20261126T1232Z-56bc308/summary.md) | PASS | `56bc308` | S-iPhone · iOS 27.0.1 | 522/0/0 | 86/0/15 | 11/12 | 0.31 s / 0.24 s (out-of-xctest) |
 | 1.7.7 | [20261126T1112Z-56bc308](1.7.7/20261126T1112Z-56bc308/summary.md) | FAIL | `56bc308` | S-iPhone · iOS 27.0.1 | 522/0/0 | 86/0/15 | 6/12 | 0.31 s / 0.24 s (out-of-xctest) |
 | 1.7.7 | [20261126T0900Z-56bc308](1.7.7/20261126T0900Z-56bc308/summary.md) | FAIL | `56bc308` | S-iPhone · iOS 27.0.1 | 522/0/0 | 73/6/15 | 6/12 | 0.29 s / 0.22 s (out-of-xctest) |
@@ -32,33 +33,33 @@ Flake events are unexplained failures that passed on a rerun; bench (env) failur
 
 | Test | Runs | Fails | Flake events | Env fails | Last | |
 |---|---|---|---|---|---|---|
-| `SGGSUITests/testThemesIndexSearchFindsByMeaningAndGurmukhi()` | 9 | 3 | 2 | 1 | 1.7.7 unknown |  |
-| `DeviceChecklistTests/testD11ResumeAndAnInterruptedVerify()` | 11 | 1 | 1 | 0 | 1.7.1 unknown |  |
-| `DeviceChecklistTests/testD2CopyIsVerbatimWithSaroopOnAndOff()` | 11 | 2 | 1 | 1 | 1.7.1 unknown |  |
-| `DeviceChecklistTests/testD6ClearHistoryCancelThenConfirmKeepsEverythingElse()` | 11 | 2 | 1 | 1 | 1.7.1 unknown |  |
-| `SGGSUITests/testBaniContentsJumpsToPauri()` | 8 | 1 | 1 | 0 | 1.5.0 unknown |  |
-| `SGGSUITests/testCaptureJaapPauri79()` | 8 | 1 | 1 | 0 | 1.5.0 unknown |  |
-| `SGGSUITests/testExploreFeatures()` | 7 | 1 | 1 | 0 | 1.7.7 unknown |  |
-| `SGGSUITests/testGutkaSwitchTogglesTheLayout()` | 8 | 1 | 1 | 0 | 1.4.8 unknown |  |
-| `SGGSUITests/testIndexContinueCardResumes()` | 8 | 1 | 1 | 0 | 1.5.0 unknown |  |
-| `SGGSUITests/testInsights()` | 8 | 1 | 1 | 0 | 1.4.8 unknown |  |
-| `SGGSUITests/testInsightsVisualizations()` | 7 | 1 | 1 | 0 | 1.7.7 unknown |  |
-| `SGGSUITests/testLiveActivityToggleDefaultsOff()` | 8 | 1 | 1 | 0 | 1.7.7 unknown |  |
-| `SGGSUITests/testMyNitnemEditorOpens()` | 7 | 1 | 1 | 0 | 1.7.7 unknown |  |
-| `SGGSUITests/testRaagPageFromTheIndex()` | 8 | 1 | 1 | 0 | 1.4.9 unknown |  |
-| `SGGSUITests/testReaderChromeReturnsOnScrollUp()` | 8 | 1 | 1 | 0 | 1.4.8 unknown |  |
-| `SGGSUITests/testReaderJumpAndSwipe()` | 8 | 1 | 1 | 0 | 1.4.9 unknown |  |
-| `SGGSUITests/testSavedVerseRoundTrip()` | 9 | 2 | 1 | 0 | 1.5.2 unknown |  |
-| `SGGSUITests/testSearchResultOpensShabadAtLine()` | 7 | 1 | 1 | 0 | 1.7.1 unknown |  |
-| `SGGSUITests/testSehajFocusHidesChromeAndExits()` | 8 | 1 | 1 | 0 | 1.5.0 unknown |  |
-| `DeviceChecklistTests/testD10ColdAndWarmLaunchTimes()` | 12 | 3 | 0 | 2 | 1.5.0 env:tunnel |  |
-| `HukamnamaUITests/testNotificationTapFromBackgroundOpensTheSheet()` | 4 | 1 | 0 | 0 | 1.7.7 unknown |  |
-| `SGGSUITests/testCaptureScreens()` | 8 | 1 | 0 | 1 | 1.4.9 env:landscape |  |
-| `SGGSUITests/testForgetLocationReturnsToTheLocationCard()` | 9 | 1 | 0 | 0 | 1.4.8 code |  |
-| `SGGSUITests/testLineageAndVaars()` | 9 | 3 | 0 | 2 | 1.7.7 env:tunnel |  |
-| `SGGSUITests/testNitnemOpensJapjiAndCompletes()` | 8 | 1 | 0 | 1 | 1.5.0 env:tunnel |  |
-| `SGGSUITests/testNitnemRemindersScreenOpens()` | 8 | 1 | 0 | 1 | 1.5.0 env:tunnel |  |
-| `SGGSUITests/testPrivacyPolicyReachableFromMore()` | 8 | 1 | 0 | 0 | 1.4.8 code |  |
-| `SGGSUITests/testSearchOpensShabad()` | 8 | 1 | 0 | 1 | 1.4.9 env:landscape |  |
-| `SGGSUITests/testThemeListStatesItsTrueTotal()` | 8 | 1 | 0 | 1 | 1.4.9 env:landscape |  |
-| `SGGSUITests/testVerifyShowsVerdict()` | 9 | 2 | 0 | 1 | 1.4.9 env:landscape |  |
+| `SGGSUITests/testThemesIndexSearchFindsByMeaningAndGurmukhi()` | 10 | 3 | 2 | 1 | 1.7.7 unknown |  |
+| `DeviceChecklistTests/testD11ResumeAndAnInterruptedVerify()` | 12 | 1 | 1 | 0 | 1.7.1 unknown |  |
+| `DeviceChecklistTests/testD2CopyIsVerbatimWithSaroopOnAndOff()` | 12 | 2 | 1 | 1 | 1.7.1 unknown |  |
+| `DeviceChecklistTests/testD6ClearHistoryCancelThenConfirmKeepsEverythingElse()` | 12 | 2 | 1 | 1 | 1.7.1 unknown |  |
+| `SGGSUITests/testBaniContentsJumpsToPauri()` | 9 | 1 | 1 | 0 | 1.5.0 unknown |  |
+| `SGGSUITests/testCaptureJaapPauri79()` | 9 | 1 | 1 | 0 | 1.5.0 unknown |  |
+| `SGGSUITests/testExploreFeatures()` | 8 | 1 | 1 | 0 | 1.7.7 unknown |  |
+| `SGGSUITests/testGutkaSwitchTogglesTheLayout()` | 9 | 1 | 1 | 0 | 1.4.8 unknown |  |
+| `SGGSUITests/testIndexContinueCardResumes()` | 9 | 1 | 1 | 0 | 1.5.0 unknown |  |
+| `SGGSUITests/testInsights()` | 9 | 1 | 1 | 0 | 1.4.8 unknown |  |
+| `SGGSUITests/testInsightsVisualizations()` | 8 | 1 | 1 | 0 | 1.7.7 unknown |  |
+| `SGGSUITests/testLiveActivityToggleDefaultsOff()` | 9 | 1 | 1 | 0 | 1.7.7 unknown |  |
+| `SGGSUITests/testMyNitnemEditorOpens()` | 8 | 1 | 1 | 0 | 1.7.7 unknown |  |
+| `SGGSUITests/testRaagPageFromTheIndex()` | 9 | 1 | 1 | 0 | 1.4.9 unknown |  |
+| `SGGSUITests/testReaderChromeReturnsOnScrollUp()` | 9 | 1 | 1 | 0 | 1.4.8 unknown |  |
+| `SGGSUITests/testReaderJumpAndSwipe()` | 9 | 1 | 1 | 0 | 1.4.9 unknown |  |
+| `SGGSUITests/testSavedVerseRoundTrip()` | 10 | 2 | 1 | 0 | 1.5.2 unknown |  |
+| `SGGSUITests/testSearchResultOpensShabadAtLine()` | 8 | 1 | 1 | 0 | 1.7.1 unknown |  |
+| `SGGSUITests/testSehajFocusHidesChromeAndExits()` | 9 | 1 | 1 | 0 | 1.5.0 unknown |  |
+| `DeviceChecklistTests/testD10ColdAndWarmLaunchTimes()` | 13 | 3 | 0 | 2 | 1.5.0 env:tunnel |  |
+| `HukamnamaUITests/testNotificationTapFromBackgroundOpensTheSheet()` | 5 | 1 | 0 | 0 | 1.7.7 unknown |  |
+| `SGGSUITests/testCaptureScreens()` | 9 | 1 | 0 | 1 | 1.4.9 env:landscape |  |
+| `SGGSUITests/testForgetLocationReturnsToTheLocationCard()` | 10 | 1 | 0 | 0 | 1.4.8 code |  |
+| `SGGSUITests/testLineageAndVaars()` | 10 | 3 | 0 | 2 | 1.7.7 env:tunnel |  |
+| `SGGSUITests/testNitnemOpensJapjiAndCompletes()` | 9 | 1 | 0 | 1 | 1.5.0 env:tunnel |  |
+| `SGGSUITests/testNitnemRemindersScreenOpens()` | 9 | 1 | 0 | 1 | 1.5.0 env:tunnel |  |
+| `SGGSUITests/testPrivacyPolicyReachableFromMore()` | 9 | 1 | 0 | 0 | 1.4.8 code |  |
+| `SGGSUITests/testSearchOpensShabad()` | 9 | 1 | 0 | 1 | 1.4.9 env:landscape |  |
+| `SGGSUITests/testThemeListStatesItsTrueTotal()` | 9 | 1 | 0 | 1 | 1.4.9 env:landscape |  |
+| `SGGSUITests/testVerifyShowsVerdict()` | 10 | 2 | 0 | 1 | 1.4.9 env:landscape |  |
