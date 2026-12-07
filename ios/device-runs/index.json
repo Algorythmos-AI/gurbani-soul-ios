@@ -197,6 +197,34 @@
       "ios": "27.2.1",
       "d10_method": "out-of-xctest",
       "evidence_lost": false
+    },
+    {
+      "version": "1.7.9",
+      "run_id": "20261206T2000Z-eedafbe",
+      "path": "1.7.9/20261206T2000Z-eedafbe/summary.json",
+      "verdict": "FAIL",
+      "origin": "device",
+      "commit": "34314eba616f7a5cdd3f40714dff946cc4dbdba3",
+      "tree": "eedafbee94ceda986cad3bd027e09a2d784433bf",
+      "started_at": "2026-12-06T20:00:54Z",
+      "device": "S-iPhone",
+      "ios": "27.2.1",
+      "d10_method": "out-of-xctest",
+      "evidence_lost": false
+    },
+    {
+      "version": "1.7.9",
+      "run_id": "20261206T2209Z-eedafbe",
+      "path": "1.7.9/20261206T2209Z-eedafbe/summary.json",
+      "verdict": "PASS",
+      "origin": "device",
+      "commit": "34314eba616f7a5cdd3f40714dff946cc4dbdba3",
+      "tree": "eedafbee94ceda986cad3bd027e09a2d784433bf",
+      "started_at": "2026-12-06T22:09:39Z",
+      "device": "S-iPhone",
+      "ios": "27.2.1",
+      "d10_method": "out-of-xctest",
+      "evidence_lost": false
     }
   ]
 }

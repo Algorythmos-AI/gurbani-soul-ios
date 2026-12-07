@@ -899,6 +899,210 @@
           37.136
         ]
       ]
+    },
+    {
+      "version": "1.7.9",
+      "run_id": "20261206T2000Z-eedafbe",
+      "verdict": "FAIL",
+      "d10": {
+        "cold": 0.283,
+        "warm": 0.219
+      },
+      "d10_method": "out-of-xctest",
+      "d10_xctest_pre_main": {
+        "cold": 0.424,
+        "warm": 0.315
+      },
+      "suite_seconds": {
+        "unit": 37,
+        "ui": 3025,
+        "checklist": 309,
+        "rerun": 57
+      },
+      "slowest": [
+        [
+          "SGGSUITests/testCaptureScreens()",
+          295.791
+        ],
+        [
+          "SGGSUITests/testSwipeRunAfterJumpRendersContent()",
+          287.798
+        ],
+        [
+          "SGGSUITests/testVerifyShowsVerdict()",
+          164.882
+        ],
+        [
+          "SGGSUITests/testExploreFeatures()",
+          126.726
+        ],
+        [
+          "DeviceChecklistTests/testD6ClearHistoryCancelThenConfirmKeepsEverythingElse()",
+          106.121
+        ],
+        [
+          "SGGSUITests/testYourThemesCountsSavedVerses()",
+          89.963
+        ],
+        [
+          "SGGSUITests/testLineageAndVaars()",
+          85.65
+        ],
+        [
+          "DeviceChecklistTests/testD3RenderingLightAndDarkAtAX3()",
+          73.547
+        ],
+        [
+          "SGGSUITests/testContinuationPillGoesToNextAng()",
+          73.255
+        ],
+        [
+          "SGGSUITests/testVaarsWeave()",
+          69.922
+        ],
+        [
+          "DeviceChecklistTests/testD2CopyIsVerbatimWithSaroopOnAndOff()",
+          69.864
+        ],
+        [
+          "SGGSUITests/testSavedVerseRoundTrip()",
+          49.756
+        ],
+        [
+          "SGGSUITests/testThemeListStatesItsTrueTotal()",
+          49.529
+        ],
+        [
+          "SGGSUITests/testCaptureJaapPauri79()",
+          49.056
+        ],
+        [
+          "SGGSUITests/testNitnemOpensJapjiAndCompletes()",
+          48.667
+        ],
+        [
+          "SGGSUITests/testVoicesNavigationAndCountAgreement()",
+          46.345
+        ],
+        [
+          "SGGSUITests/testPrivacyPolicyReachableFromMore()",
+          42.545
+        ],
+        [
+          "SGGSUITests/testConstellation()",
+          41.857
+        ],
+        [
+          "SGGSUITests/testJourneyClearsReadingHistory()",
+          38.725
+        ],
+        [
+          "SGGSUITests/testRaagPageFromTheIndex()",
+          37.977
+        ]
+      ]
+    },
+    {
+      "version": "1.7.9",
+      "run_id": "20261206T2209Z-eedafbe",
+      "verdict": "PASS",
+      "d10": {
+        "cold": 0.35,
+        "warm": 0.258
+      },
+      "d10_method": "out-of-xctest",
+      "d10_xctest_pre_main": {
+        "cold": 0.405,
+        "warm": 0.29
+      },
+      "suite_seconds": {
+        "unit": 34,
+        "ui": 2934,
+        "checklist": 320,
+        "rerun": 56
+      },
+      "slowest": [
+        [
+          "SGGSUITests/testCaptureScreens()",
+          302.562
+        ],
+        [
+          "SGGSUITests/testSwipeRunAfterJumpRendersContent()",
+          291.675
+        ],
+        [
+          "SGGSUITests/testExploreFeatures()",
+          129.234
+        ],
+        [
+          "DeviceChecklistTests/testD6ClearHistoryCancelThenConfirmKeepsEverythingElse()",
+          110.532
+        ],
+        [
+          "SGGSUITests/testLineageAndVaars()",
+          91.651
+        ],
+        [
+          "SGGSUITests/testYourThemesCountsSavedVerses()",
+          86.639
+        ],
+        [
+          "DeviceChecklistTests/testD3RenderingLightAndDarkAtAX3()",
+          76.0
+        ],
+        [
+          "SGGSUITests/testContinuationPillGoesToNextAng()",
+          75.682
+        ],
+        [
+          "DeviceChecklistTests/testD2CopyIsVerbatimWithSaroopOnAndOff()",
+          72.713
+        ],
+        [
+          "SGGSUITests/testVaarsWeave()",
+          70.167
+        ],
+        [
+          "SGGSUITests/testCaptureJaapPauri79()",
+          53.714
+        ],
+        [
+          "SGGSUITests/testNitnemOpensJapjiAndCompletes()",
+          51.252
+        ],
+        [
+          "SGGSUITests/testThemeListStatesItsTrueTotal()",
+          48.938
+        ],
+        [
+          "SGGSUITests/testVoicesNavigationAndCountAgreement()",
+          47.197
+        ],
+        [
+          "SGGSUITests/testConstellation()",
+          43.089
+        ],
+        [
+          "SGGSUITests/testPrivacyPolicyReachableFromMore()",
+          42.66
+        ],
+        [
+          "SGGSUITests/testJourneyClearsReadingHistory()",
+          39.97
+        ],
+        [
+          "SGGSUITests/testRaagPageFromTheIndex()",
+          39.337
+        ],
+        [
+          "SGGSUITests/testSavedVerseRoundTrip()",
+          38.926
+        ],
+        [
+          "SGGSUITests/testInsightsVisualizations()",
+          34.318
+        ]
+      ]
     }
   ]
 }
