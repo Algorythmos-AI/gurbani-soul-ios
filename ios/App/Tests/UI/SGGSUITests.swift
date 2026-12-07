@@ -1951,8 +1951,7 @@ final class SGGSUITests: XCTestCase {
     }
 
     /// Your themes: under 3 saved verses it invites; after saving three Naam verses it counts them,
-    /// and a chip lists exactly those verses. Leaves the saved store empty (testSavedVerseRoundTrip
-    /// expects an empty list after its own delete).
+    /// and a chip lists exactly those verses. Leaves the saved store empty, as it found it.
     func testYourThemesCountsSavedVerses() {
         let app = launchApp()
         clearSaved(app)
@@ -2083,35 +2082,136 @@ final class SGGSUITests: XCTestCase {
 
     /// Save a verse (context menu) → More → Saved verses lists it → opens its composition →
     /// Done returns to Saved → swipe-delete removes it (SwiftData store round trip).
+    ///
+    /// The test follows the verse it saved by its text and Ang, never by list position or an empty
+    /// list: a session launch seals the real saved store (UITestVault) but does not empty it, so on
+    /// a phone the list can already hold real verses (1.5.2 and 1.7.9 device runs: Ang 11).
     func testSavedVerseRoundTrip() {
         let app = launchApp()
         let field = focusSearch(app)
         field.typeText("naam")
         let firstCell = app.cells.firstMatch
         XCTAssertTrue(firstCell.waitForExistence(timeout: 20))
-        let save = contextAction(app, on: firstCell, "Save")
-        save.tap()
+        let verse = savedVerseKey(of: firstCell)
+        contextAction(app, on: firstCell, "Save").tap()
         field.typeText("\n")                                     // keyboard covers the tab bar
+        openSaved(app)
+        savedRoundTrip(app, verse)
+    }
+
+    /// The same round trip with another verse already saved, as on a phone with real saved verses:
+    /// the delete removes exactly the verse the test saved and leaves the other one listed.
+    func testSavedVerseRoundTripKeepsOtherSavedVerses() {
+        let app = launchApp()
+        let field = focusSearch(app)
+        field.typeText("naam")
+        let target = app.cells.element(boundBy: 0)
+        XCTAssertTrue(target.waitForExistence(timeout: 20))
+        let verse = savedVerseKey(of: target)
+        // the other verse: the next result that is a different line (the same line can recur)
+        var other: (cell: XCUIElement, key: SavedVerseKey)?
+        for i in 1..<6 {
+            let cell = app.cells.element(boundBy: i)
+            guard cell.waitForExistence(timeout: 10) else { break }
+            let key = savedVerseKey(of: cell)
+            if key != verse { other = (cell, key); break }
+        }
+        guard let other else { return XCTFail("no second, different verse among the results for naam") }
+        contextAction(app, on: other.cell, "Save").tap()          // saved first: the older entry
+        contextAction(app, on: target, "Save").tap()
+        field.typeText("\n")
+        openSaved(app)
+        savedRoundTrip(app, verse)
+        let kept = savedRow(app, other.key)
+        XCTAssertTrue(kept.waitForExistence(timeout: 8),
+                      "deleting \(verse) also removed the other saved verse \(other.key)")
+        XCTAssertFalse(app.staticTexts["No saved verses"].exists, "the other saved verse must still be listed")
+        // leave the store as this test found it
+        kept.swipeLeft()
+        let del = app.buttons["Delete"].firstMatch
+        XCTAssertTrue(del.waitForExistence(timeout: 5)); del.tap()
+        XCTAssertTrue(waitGone(kept), "could not remove the other saved verse \(other.key)")
+    }
+
+    /// A saved verse as both Search and Saved speak it: the Saved row's label is
+    /// "<gurmukhi>. Ang N"; the Search row's is "<gurmukhi>[. English translation: …]. Ang N · …".
+    private struct SavedVerseKey: Equatable, CustomStringConvertible {
+        let gurmukhi: String
+        let ang: String?
+        var description: String { "\"\(gurmukhi)\" (Ang \(ang ?? "?"))" }
+    }
+
+    /// Read a verse row's identity from its accessibility label (LineRow: one combined element whose
+    /// label starts with the verbatim Gurmukhi). The label may sit on the cell or on a descendant.
+    private func savedVerseKey(of cell: XCUIElement,
+                               file: StaticString = #file, line: UInt = #line) -> SavedVerseKey {
+        func isGurmukhi(_ s: String) -> Bool {
+            guard let c = s.unicodeScalars.first else { return false }
+            return (0x0A00...0x0A7F).contains(c.value)
+        }
+        var labels = [cell.label]
+        if !isGurmukhi(cell.label) {
+            labels += cell.descendants(matching: .any).allElementsBoundByIndex.prefix(12).map { $0.label }
+        }
+        guard let label = labels.first(where: isGurmukhi) else {
+            XCTFail("no Gurmukhi label on the verse row; labels seen: \(labels)", file: file, line: line)
+            return SavedVerseKey(gurmukhi: "\u{0}", ang: nil)
+        }
+        let gurmukhi = label.components(separatedBy: ". ").first ?? label
+        var ang: String?
+        if let r = label.range(of: #"\. Ang [0-9]+"#, options: [.regularExpression, .backwards]) {
+            ang = String(label[r].dropFirst(2).dropFirst("Ang ".count))
+        }
+        return SavedVerseKey(gurmukhi: gurmukhi, ang: ang)
+    }
+
+    /// The Saved list's row for `key`, whichever element carries the label.
+    private func savedRow(_ app: XCUIApplication, _ key: SavedVerseKey) -> XCUIElement {
+        let predicate = key.ang.map {
+            NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH %@", key.gurmukhi + ".", ". Ang \($0)")
+        } ?? NSPredicate(format: "label BEGINSWITH %@", key.gurmukhi + ".")
+        return app.descendants(matching: .any).matching(predicate).firstMatch
+    }
+
+    /// More → Saved verses, with the row brought clear of the floating tab bar.
+    private func openSaved(_ app: XCUIApplication, file: StaticString = #file, line: UInt = #line) {
         openTab(app, "More", expectingNavBar: "More")
         let saved = app.buttons["Saved verses"].firstMatch
         for _ in 0..<3 where !saved.exists { app.swipeUp() }     // below the Nitnem + Display sections
-        XCTAssertTrue(saved.waitForExistence(timeout: 10))
+        XCTAssertTrue(saved.waitForExistence(timeout: 10), file: file, line: line)
         // the row can sit under the floating tab bar — bring it clear, then verify the push
         for _ in 0..<3 where !app.navigationBars["Saved"].exists {
             app.swipeUp(); saved.tap()
             _ = app.navigationBars["Saved"].waitForExistence(timeout: 4)
         }
-        XCTAssertTrue(app.navigationBars["Saved"].waitForExistence(timeout: 6), "Saved did not open")
-        let row = app.cells.firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 10), "saved verse not listed")
+        XCTAssertTrue(app.navigationBars["Saved"].waitForExistence(timeout: 6), "Saved did not open",
+                      file: file, line: line)
+    }
+
+    /// On the Saved list: `verse` is listed → opens its composition → Done returns to Saved →
+    /// swipe-delete removes exactly that verse.
+    private func savedRoundTrip(_ app: XCUIApplication, _ verse: SavedVerseKey,
+                                file: StaticString = #file, line: UInt = #line) {
+        let row = savedRow(app, verse)
+        guard row.waitForExistence(timeout: 10) else {
+            let listed = app.cells.allElementsBoundByIndex.prefix(6).map { $0.label }
+            return XCTFail("saved verse \(verse) not listed; rows seen: \(listed)", file: file, line: line)
+        }
         row.tap()
-        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 12), "composition did not open from Saved")
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 12), "composition did not open from Saved",
+                      file: file, line: line)
         app.buttons["Done"].tap()
-        XCTAssertTrue(app.navigationBars["Saved"].waitForExistence(timeout: 8), "Done must return to Saved")
+        XCTAssertTrue(app.navigationBars["Saved"].waitForExistence(timeout: 8), "Done must return to Saved",
+                      file: file, line: line)
+        XCTAssertTrue(row.waitForExistence(timeout: 8), "\(verse) not listed after Done", file: file, line: line)
         row.swipeLeft()
         let del = app.buttons["Delete"].firstMatch
-        XCTAssertTrue(del.waitForExistence(timeout: 5)); del.tap()
-        XCTAssertTrue(app.staticTexts["No saved verses"].waitForExistence(timeout: 8), "delete did not empty the list")
+        XCTAssertTrue(del.waitForExistence(timeout: 5), file: file, line: line); del.tap()
+        XCTAssertTrue(waitGone(row), "delete did not remove \(verse)", file: file, line: line)
+    }
+
+    private func waitGone(_ element: XCUIElement, timeout: TimeInterval = 8) -> Bool {
+        element.waitForNonExistence(timeout: timeout)
     }
 
     /// Every composition sheet's Done returns to exactly where the reader was.
