@@ -17,6 +17,7 @@ against App Store Connect.
 
 | Version | Status |
 |---|---|
+| [1.7.10](1.7.10.md) | upload-only (one-number policy, platform v1.7.10); not submitted while 1.7.9 is in App Review |
 | [1.7.9](1.7.9.md) | for App Review: widgets v2, never an empty Hukamnama, dated not dimmed |
 | [1.7.8](1.7.8.md) | for App Review: the most recent Hukamnama before today's is published; notifications from the card |
 | [1.7.7](1.7.7.md) | for App Review: the Hukamnama from Sri Harmandir Sahib for every reader |
