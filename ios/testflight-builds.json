@@ -596,6 +596,20 @@
       "sdk": "iphoneos27.0",
       "uploaded_at": "2026-12-06T11:46:22Z",
       "note": null
+    },
+    {
+      "version": "1.7.10",
+      "build": 1,
+      "source_commit": "ea1dffcaff54cacd281424dc19cfbbe0f69d021b",
+      "platform_commit": "12048d326df91e3aaf2a1846f92a5abd4ac38e29",
+      "dataset_commit": "ff6f63397ba98f617e04ca0d0a63c7076fa3a866",
+      "profile": "public",
+      "channel": "appstore",
+      "db_sha256": "d56c18d2d3bc6664fc7e3472bc5850533bf003a29a0ea1946717bfaecdc09fa6",
+      "xcode": "27.0",
+      "sdk": "iphoneos27.0",
+      "uploaded_at": "2026-12-07T21:07:34Z",
+      "note": null
     }
   ]
 }
