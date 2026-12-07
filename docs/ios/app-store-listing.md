@@ -113,12 +113,14 @@ are banis it does contain. `ios/tests/test_ios_gates.py` lints this section.)
 
 ## What's New
 
-For version 1.7.9 (covers everything since 1.7.8). Approved by the owner 2026-12-06. Rewritten for every version; limit 4000 characters. Every version's text is kept in [`whats-new/`](whats-new/README.md).
+For version 1.7.9 (covers everything since 1.7.7, the last version on the App Store; 1.7.8 was never submitted). Combined text approved by the owner 2026-12-07. Rewritten for every version; limit 4000 characters. Every version's text is kept in [`whats-new/`](whats-new/README.md).
 
-> The Hukamnama and Raag widgets are clearer.
+> The Hukamnama from Sri Harmandir Sahib is now always there to read, and the widgets are clearer.
 >
+> • Before today's Hukamnama is published, the Nitnem page shows the most recent one, with its own date, and says when today's usually arrives.
+> • Turn on the daily notification straight from the Hukamnama card or page.
 > • The small Hukamnama widget always shows a verse whole: the opening line or the refrain, never cut short.
-> • Before today's Hukamnama is published, the widgets show the most recent one under its own date, on the Home Screen and the Lock Screen.
+> • Before today's Hukamnama is published, the widgets also show the most recent one under its own date, on the Home Screen and the Lock Screen.
 > • The large Raag widget labels each watch with its hours and the number of raags.
 >
 > The text of Sri Guru Granth Sahib Ji is unchanged.
