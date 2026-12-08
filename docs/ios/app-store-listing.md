@@ -113,7 +113,7 @@ are banis it does contain. `ios/tests/test_ios_gates.py` lints this section.)
 
 ## What's New
 
-For version 1.7.9 (covers everything since 1.7.7, the last version on the App Store; 1.7.8 was never submitted). Combined text approved by the owner 2026-12-07. Rewritten for every version; limit 4000 characters. Every version's text is kept in [`whats-new/`](whats-new/README.md).
+For version 1.7.9, on the App Store since 2026-12-08 (7-day phased release). It covers everything since 1.7.7; 1.7.8 was never submitted. Combined text approved by the owner 2026-12-07. 1.7.10 is upload-only and parked (owner, 2026-12-08), so this stays the live text. The next version submitted replaces it with text covering everything since 1.7.9. Rewritten for every version; limit 4000 characters. Every version's text is kept in [`whats-new/`](whats-new/README.md).
 
 > The Hukamnama from Sri Harmandir Sahib is now always there to read, and the widgets are clearer.
 >
