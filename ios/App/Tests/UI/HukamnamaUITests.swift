@@ -232,7 +232,7 @@ final class HukamnamaUITests: XCTestCase {
         play.tap()
         XCTAssertTrue(poll { play.label == "Pause" }, "Play did not start: \(play.label)")
         app.buttons["hukamnamaAudioForward"].firstMatch.tap()
-        let position = app.sliders["hukamnamaAudioPosition"].firstMatch
+        let position = app.descendants(matching: .any)["hukamnamaAudioPosition"].firstMatch
         XCTAssertTrue(poll { (position.value as? String)?.hasPrefix("15 seconds") == true }, "\(String(describing: position.value))")
         shot(app, "hukamnama_player_playing")
 

@@ -94,6 +94,7 @@ final class HukamnamaAudioPlayer {
     /// How long the sound may be missing before the player says it failed.
     static let patience: Duration = .seconds(20)
     static let skipSeconds = 15.0
+    static let askAgainAfter: TimeInterval = 60
 
     private let service: HukamnamaServing?
     private let engine: HukamnamaAudioEngine
@@ -104,6 +105,9 @@ final class HukamnamaAudioPlayer {
     @ObservationIgnored private var stoppedBySystem = false
     /// Counts starts, so a slow look-up never starts a recording the reader has moved on from.
     @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var askedAt: [String: Date] = [:]
+    /// The record is being read again after a failure: the engine has nothing to play yet.
+    @ObservationIgnored private var isRetrying = false
 
     private(set) var offers: [String: Offer] = [:]
     private(set) var track: Track?
@@ -122,10 +126,14 @@ final class HukamnamaAudioPlayer {
     // MARK: what a date offers
 
     /// Ask whether `date` has a recording. Nothing is downloaded: this reads the day's public record.
-    /// A recording already known is kept; "absent" and "offline" are asked again.
-    func look(for date: String) async {
+    /// A known recording is kept. "absent" and "offline" stay on screen while they are asked again,
+    /// at most once a minute: the page calls this every time the player scrolls back into view.
+    /// `force` is the reader's own "Try again".
+    func look(for date: String, force: Bool = false, now: Date = Date()) async {
         if case .ready = offers[date] { return }
-        if offers[date] != .checking { offers[date] = .checking }
+        if !force, let last = askedAt[date], abs(now.timeIntervalSince(last)) < Self.askAgainAfter { return }
+        if force || offers[date] == nil { offers[date] = .checking }
+        askedAt[date] = now
         await ask(date)
     }
 
@@ -135,8 +143,10 @@ final class HukamnamaAudioPlayer {
             let found = try await service.fetchRecording(date: date)
             offers[date] = found.map(Offer.ready) ?? Offer.absent
         } catch {
+            guard Task.isCancelled else { offers[date] = .offline; return }
             // a view that went away cancels its read: ask afresh next time, and claim nothing
-            offers[date] = Task.isCancelled ? nil : .offline
+            askedAt[date] = nil
+            if offers[date] == .checking { offers[date] = nil }
         }
     }
 
@@ -150,6 +160,7 @@ final class HukamnamaAudioPlayer {
 
     private func start(_ next: Track, at position: Double) {
         generation += 1
+        isRetrying = false
         engine.stop()
         track = next
         elapsed = position
@@ -171,6 +182,11 @@ final class HukamnamaAudioPlayer {
 
     func pause() {
         guard track != nil, state != .failed else { return }
+        if isRetrying {   // the reader changed their mind: nothing may start when the answer comes
+            generation += 1
+            fail()
+            return
+        }
         resumesAfterInterruption = false
         stoppedBySystem = false
         waitTask?.cancel()
@@ -192,6 +208,7 @@ final class HukamnamaAudioPlayer {
         guard let failed = track, state == .failed else { return }
         generation += 1
         let mine = generation, position = elapsed
+        isRetrying = true
         state = .loading
         await ask(failed.date)
         guard mine == generation, track == failed else { return }
@@ -203,7 +220,7 @@ final class HukamnamaAudioPlayer {
     func skip(_ seconds: Double) { seek(to: elapsed + seconds) }
 
     func seek(to seconds: Double) {
-        guard let track, state != .failed, seconds.isFinite else { return }
+        guard let track, state != .failed, !isRetrying, seconds.isFinite else { return }
         elapsed = min(max(0, seconds), track.recording.seconds)
         engine.seek(to: elapsed)
     }
@@ -211,6 +228,7 @@ final class HukamnamaAudioPlayer {
     /// The bar's close button: stop, and forget the position.
     func close() {
         generation += 1
+        isRetrying = false
         waitTask?.cancel()
         resumesAfterInterruption = false
         engine.stop()
@@ -267,6 +285,7 @@ final class HukamnamaAudioPlayer {
     }
 
     private func fail() {
+        isRetrying = false
         waitTask?.cancel()
         resumesAfterInterruption = false
         engine.stop()

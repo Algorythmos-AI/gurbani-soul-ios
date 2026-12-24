@@ -138,15 +138,33 @@ final class HukamnamaAudioPlayerTests: XCTestCase {
         await player.look(for: day)
         XCTAssertEqual(player.offers[day], .absent)
         await service.setOffline(true)
-        await player.look(for: day)
+        await player.look(for: day, now: Date().addingTimeInterval(61))
         XCTAssertEqual(player.offers[day], .offline)
         await service.setOffline(false)
         await service.setRecording(recording(day), for: day)
-        await player.look(for: day)
+        await player.look(for: day, force: true)
         XCTAssertEqual(player.offers[day], .ready(recording(day)))
         await player.look(for: day)
         let asked = await service.recordingFetches
         XCTAssertEqual(asked.count, 3, "a known recording is not asked for again")
+    }
+
+    /// Scrolling the player out of sight and back must not flicker or ask the service each time.
+    func testAKnownAnswerStaysOnScreenAndIsNotAskedAgainAtOnce() async {
+        await service.setRecording(nil, for: day)
+        await player.look(for: day)
+        for _ in 0..<5 { await player.look(for: day) }
+        var asked = await service.recordingFetches
+        XCTAssertEqual(asked.count, 1)
+
+        await service.hold()
+        let again = Task { await player.look(for: day, now: Date().addingTimeInterval(61)) }
+        for _ in 0..<400 where await service.parkedCount == 0 { try? await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertEqual(player.offers[day], .absent, "the last answer stays while it is asked again")
+        await service.resume()
+        await again.value
+        asked = await service.recordingFetches
+        XCTAssertEqual(asked.count, 2)
     }
 
     func testAnotherDayReplacesTheOneThatPlays() async {
@@ -320,6 +338,25 @@ final class HukamnamaAudioPlayerTests: XCTestCase {
         await retry.value
         XCTAssertNil(player.track, "a slow answer must not bring back a closed recording")
         XCTAssertEqual(engine.calls.last, .stop)
+    }
+
+    func testPausingDuringARetryStartsNothing() async {
+        await startPlaying()
+        engine.onEvent?(.time(120))
+        engine.onEvent?(.failed)
+        await service.hold()
+        let retry = Task { await player.retry() }
+        for _ in 0..<400 where await service.parkedCount == 0 { try? await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertEqual(player.state, .loading)
+        player.toggle()
+        await service.resume()
+        await retry.value
+        XCTAssertEqual(player.state, .failed)
+        XCTAssertEqual(engine.calls.last, .stop, "the sound must not start after the reader paused")
+        XCTAssertEqual(player.elapsed, 120)
+        await player.retry()
+        await waitState(.playing)
+        XCTAssertEqual(player.elapsed, 120)
     }
 
     func testEventsAfterClosingAreIgnored() async {

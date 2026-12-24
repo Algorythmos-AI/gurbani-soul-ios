@@ -44,7 +44,21 @@ final class HukamnamaAudioEngineTests: XCTestCase {
         XCTAssertTrue(condition(), what)
     }
 
+    /// Skips, naming the reason, where AVPlayer itself cannot play (a machine with no sound output):
+    /// a bare player is asked first, so a failure below is ours.
+    private func requireSoundOutput() async throws {
+        do { try AVAudioSession.sharedInstance().setCategory(.playback); try AVAudioSession.sharedInstance().setActive(true) }
+        catch { throw XCTSkip("no audio session on this machine: \(error)") }
+        let bare = AVPlayer(url: file)
+        bare.play()
+        for _ in 0..<200 where bare.currentTime().seconds < 0.2 { try? await Task.sleep(for: .milliseconds(50)) }
+        let played = bare.currentTime().seconds >= 0.2
+        bare.pause()
+        try XCTSkipUnless(played, "AVPlayer plays nothing on this machine")
+    }
+
     func testARealFilePlaysSeeksAndEnds() async throws {
+        try await requireSoundOutput()
         let date = "2026-12-24"
         let service = FakeHukamnamaService(recordings: [date: HukamnamaRecording(date: date, url: file, seconds: 3)])
         let player = HukamnamaAudioPlayer(service: service, engine: SystemHukamnamaAudioEngine())

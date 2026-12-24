@@ -26,7 +26,7 @@ struct HukamnamaPlayerView: View {
                 case .ready(let r): controls(total: r.seconds, elapsed: 0, state: .paused)
                 case .absent where date == AmritsarDate.key(Date()): notice(HukamnamaAudioCopy.notYet)
                 case .absent: notice(HukamnamaAudioCopy.none)
-                case .offline: notice(HukamnamaAudioCopy.offline, retry: { await player.look(for: date) })
+                case .offline: notice(HukamnamaAudioCopy.offline, retry: { await player.look(for: date, force: true) })
                 case .checking, nil:
                     ProgressView().frame(maxWidth: .infinity, minHeight: 44)
                         .accessibilityLabel(HukamnamaAudioCopy.loading)
