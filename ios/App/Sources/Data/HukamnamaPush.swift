@@ -139,6 +139,8 @@ protocol HukamnamaServing: Sendable {
     func fetchLatestPublished() async throws -> HukamnamaEntry?
     /// Every published date (`GET /v1/hukamnama/index`), newest first, without text.
     func fetchIndex() async throws -> [HukamnamaIndexDay]
+    /// The recording named in one day's record; nil when that day has none.
+    func fetchRecording(date: String) async throws -> HukamnamaRecording?
 }
 
 /// The in-memory service used under `SGGS_UITEST` and by unit tests: records every call.
@@ -151,7 +153,9 @@ actor FakeHukamnamaService: HukamnamaServing {
     private(set) var rows: [String: HukamnamaDeviceBody] = [:]
     var offline = false
     private var entries: [String: HukamnamaEntry]
-    init(entries: [HukamnamaEntry] = [], todayBody: Data? = nil, listBody: Data? = nil) {
+    init(entries: [HukamnamaEntry] = [], todayBody: Data? = nil, listBody: Data? = nil,
+         recordings: [String: HukamnamaRecording] = [:]) {
+        self.recordings = recordings
         var m: [String: HukamnamaEntry] = [:]
         for e in entries { m[e.amritsarDate] = e }
         self.entries = m
@@ -219,6 +223,17 @@ actor FakeHukamnamaService: HukamnamaServing {
         guard !offline else { throw HukamnamaServiceError.offline }
         if let listBody { return try HukamnamaHTTPService.decodeLatestPublished(listBody) }
         return entries.values.filter { $0.status == .published }.sorted { $0.amritsarDate > $1.amritsarDate }.first
+    }
+
+    private var recordings: [String: HukamnamaRecording] = [:]
+    private(set) var recordingFetches: [String] = []
+    func setRecording(_ r: HukamnamaRecording?, for date: String) { recordings[date] = r }
+
+    func fetchRecording(date: String) async throws -> HukamnamaRecording? {
+        recordingFetches.append(date)
+        await gate("RECORDING \(date)")
+        guard !offline else { throw HukamnamaServiceError.offline }
+        return recordings[date]
     }
 
     private var indexBody: Data?

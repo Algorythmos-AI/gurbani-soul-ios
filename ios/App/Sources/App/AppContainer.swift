@@ -45,6 +45,8 @@ final class AppContainer {
     /// no network at all while the feature is disabled (Release builds until its gates are signed).
     let hukamnamaPush: HukamnamaPushController
     let hukamnama: HukamnamaHome
+    /// The day's recording: one player for the whole app, so it plays on after the sheet closes.
+    let hukamnamaAudio: HukamnamaAudioPlayer
     #if canImport(UserNotifications)
     /// Retained delegate that routes a tapped reminder to `sggs://nitnem`.
     private var notificationRouter: NotificationRouter?
@@ -102,6 +104,7 @@ final class AppContainer {
         let seams = Self.makeHukamnamaSeams()
         self.hukamnamaPush = HukamnamaPushController(registrar: seams.registrar, service: seams.service)
         self.hukamnama = HukamnamaHome(service: seams.service)
+        self.hukamnamaAudio = HukamnamaAudioPlayer(service: seams.service, engine: Self.makeAudioEngine())
 
         // Reload the Nitnem widget AND refresh reminders the moment a bani is marked read
         // (today's reminder for a now-complete band is removed).
@@ -147,7 +150,13 @@ final class AppContainer {
                 }
             }
             let today = DebugHooks.environment["SGGS_UITEST_HUKAMNAMA_TODAY"].map { Data($0.utf8) }
-            let service = FakeHukamnamaService(entries: entries, todayBody: today)
+            // SGGS_UITEST_HUKAMNAMA_AUDIO: a comma-separated list of the dates that have a recording
+            var recordings: [String: HukamnamaRecording] = [:]
+            for date in (DebugHooks.environment["SGGS_UITEST_HUKAMNAMA_AUDIO"] ?? "").split(separator: ",").map(String.init) {
+                guard let url = URL(string: "https://example.invalid/\(date).mp3") else { continue }
+                recordings[date] = HukamnamaRecording(date: date, url: url, seconds: 296)
+            }
+            let service = FakeHukamnamaService(entries: entries, todayBody: today, recordings: recordings)
             let denied = DebugHooks.environment["SGGS_UITEST_PUSH_AUTH"] == "denied"
             let registrar = denied ? FakePushRegistrar(status: .notDetermined, grants: false) : FakePushRegistrar()
             return (registrar, service)
@@ -159,6 +168,16 @@ final class AppContainer {
         #else
         return (FakePushRegistrar(), nil)
         #endif
+    }
+
+    /// Under UI test nothing is streamed and nothing sounds: a scripted engine answers instead.
+    private static func makeAudioEngine() -> HukamnamaAudioEngine {
+        #if DEBUG
+        if DebugHooks.isUITest {
+            return ScriptedHukamnamaAudioEngine(fails: DebugHooks.environment["SGGS_UITEST_HUKAMNAMA_AUDIO_FAILS"] == "1")
+        }
+        #endif
+        return SystemHukamnamaAudioEngine()
     }
 
     /// Whether the Hukamnama sheet for this Amritsar date is the modal on screen. The "latest"

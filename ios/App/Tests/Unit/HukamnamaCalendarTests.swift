@@ -229,6 +229,7 @@ final class HukamnamaArchiveTests: XCTestCase {
 
 /// A service that answers every date with one other day's record.
 private struct AnswersWithTheWrongDay: HukamnamaServing {
+    func fetchRecording(date: String) async throws -> HukamnamaRecording? { nil }
     func register(token: String, body: HukamnamaDeviceBody) async throws -> HukamnamaDeviceStatus? { nil }
     func unregister(token: String) async throws {}
     func fetch(date: String?) async throws -> HukamnamaEntry? { published("2026-11-20") }

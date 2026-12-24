@@ -212,6 +212,70 @@ final class HukamnamaUITests: XCTestCase {
         XCTAssertTrue(waitDate(app, equals: todays), "Latest did not return to today")
     }
 
+    /// The recording: nothing plays before Play, it plays on after the page closes with a bar above
+    /// the tabs, another day offers its own Play, and closing the bar ends it. (Scripted engine: no
+    /// sound and no network.)
+    func testTheRecordingPlaysOnAfterThePageCloses() throws {
+        let today = amritsarDate(daysAgo: 0), older = amritsarDate(daysAgo: 1)
+        let app = XCUIApplication()
+        app.launchEnvironment["SGGS_UITEST"] = "1"
+        app.launchEnvironment["SGGS_UITEST_HUKAMNAMA"] = try json([today, older].map { try fixtureObject(dated: $0) })
+        app.launchEnvironment["SGGS_UITEST_HUKAMNAMA_AUDIO"] = today
+        app.launch()
+        openCard(app)
+        let play = app.buttons["hukamnamaAudioPlay"].firstMatch
+        XCTAssertTrue(play.waitForExistence(timeout: 20), "the player is missing")
+        XCTAssertEqual(play.label, "Play the Hukamnama recording")
+        XCTAssertFalse(app.buttons["hukamnamaAudioForward"].firstMatch.isEnabled, "nothing to skip before Play")
+        XCTAssertTrue(app.staticTexts["hukamnamaAudioCredit"].firstMatch.exists)
+        shot(app, "hukamnama_player_ready")
+        play.tap()
+        XCTAssertTrue(poll { play.label == "Pause" }, "Play did not start: \(play.label)")
+        app.buttons["hukamnamaAudioForward"].firstMatch.tap()
+        let position = app.sliders["hukamnamaAudioPosition"].firstMatch
+        XCTAssertTrue(poll { (position.value as? String)?.hasPrefix("15 seconds") == true }, "\(String(describing: position.value))")
+        shot(app, "hukamnama_player_playing")
+
+        // a day without a recording says so, and its verses are there all the same
+        app.buttons["hukamnamaPreviousDay"].firstMatch.tap()
+        let notice = app.descendants(matching: .any)["hukamnamaAudioNotice"].firstMatch
+        XCTAssertTrue(notice.waitForExistence(timeout: 15), "a day without a recording must say so")
+        XCTAssertTrue(app.descendants(matching: .any)["hukamnamaCitation"].firstMatch.exists)
+
+        app.buttons["Done"].firstMatch.tap()
+        let bar = app.buttons["hukamnamaBarPlay"].firstMatch
+        XCTAssertTrue(bar.waitForExistence(timeout: 10), "the bar is missing after the page closed")
+        XCTAssertEqual(bar.label, "Pause", "closing the page must not stop the recording")
+        XCTAssertTrue(app.tabBars.buttons["Search"].firstMatch.isHittable, "the bar covers the tabs")
+        shot(app, "hukamnama_player_bar")
+        app.tabBars.buttons["Search"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["hukamnamaBarOpen"].firstMatch.waitForExistence(timeout: 5), "the bar must follow to every tab")
+        app.buttons["hukamnamaBarOpen"].firstMatch.tap()
+        XCTAssertTrue(poll { play.exists && play.label == "Pause" }, "the bar must open the recording's own day")
+        app.buttons["Done"].firstMatch.tap()
+        let close = app.buttons["hukamnamaBarClose"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 10))
+        close.tap()
+        XCTAssertTrue(bar.waitForNonExistence(timeout: 5), "closing the bar must end the recording")
+    }
+
+    func testAFailedRecordingOffersTryAgain() throws {
+        let today = amritsarDate(daysAgo: 0)
+        let app = XCUIApplication()
+        app.launchEnvironment["SGGS_UITEST"] = "1"
+        app.launchEnvironment["SGGS_UITEST_HUKAMNAMA"] = try json(try fixtureObject(dated: today))
+        app.launchEnvironment["SGGS_UITEST_HUKAMNAMA_AUDIO"] = today
+        app.launchEnvironment["SGGS_UITEST_HUKAMNAMA_AUDIO_FAILS"] = "1"
+        app.launch()
+        openCard(app)
+        let play = app.buttons["hukamnamaAudioPlay"].firstMatch
+        XCTAssertTrue(play.waitForExistence(timeout: 20))
+        play.tap()
+        XCTAssertTrue(app.buttons["hukamnamaAudioRetry"].firstMatch.waitForExistence(timeout: 10), "a failure must offer another try")
+        XCTAssertTrue(app.descendants(matching: .any)["hukamnamaCitation"].firstMatch.exists, "the verses must stay")
+        shot(app, "hukamnama_player_failed")
+    }
+
     private func showMonth(of key: String, in app: XCUIApplication) -> Bool {
         let cell = app.buttons["hukamnamaDay-\(key)"].firstMatch
         if cell.waitForExistence(timeout: 3) { return true }

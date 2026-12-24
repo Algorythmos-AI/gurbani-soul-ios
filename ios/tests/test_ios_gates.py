@@ -30,6 +30,8 @@ SHIPPING_DIRS = [APP / "Sources", APP / "Shared", APP / "Widgets", APP / "Notifi
 # The files allowed to talk to a server: the opt-in Hukamnama service client, and the Hukamnama
 # widget's one read of /today (compiled only where HUKAMNAMA_WIDGET is set).
 NETWORK_FILES = ("HukamnamaAPI.swift", "HukamnamaWidgetProvider.swift")
+# The one file that plays sound: the recording of the day's Hukamnama.
+AUDIO_FILES = ("HukamnamaAudioPlayer.swift",)
 
 
 def shipping_swift():
@@ -122,6 +124,18 @@ class CrashAndDebugHygiene(unittest.TestCase):
         self.assertEqual(
             violations(r"\bURLSession\b|\bURLRequest\b|\bWKWebView\b|\bNWConnection\b|^\s*import Network\b",
                        allow_files=NETWORK_FILES), [])
+
+    def test_audio_only_in_the_hukamnama_player(self):
+        # AVPlayer streams from an address, so it is network code `test_no_network_code` cannot see.
+        # One file plays, one screen shows Apple's AirPlay button, and nothing records.
+        self.assertEqual(violations(r"\bAV(?:Queue)?Player\b|\bAVURLAsset\b|\bAVPlayerItem\b|\bAVAudio\w+|"
+                                    r"^\s*import (?:AVFoundation|AVFAudio|MediaPlayer|AudioToolbox)\b",
+                                    allow_files=AUDIO_FILES), [])
+        self.assertEqual(violations(r"^\s*import AVKit\b|\bVideoPlayer\b", allow_files=("HukamnamaPlayerView.swift",)), [])
+        self.assertEqual(violations(r"\bAVAudioRecorder\b|\bAVCapture\w+|\.playAndRecord\b|setCategory\(\.record\b"), [])
+        text = (APP / "Sources" / "Data" / AUDIO_FILES[0]).read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"AVPlayerItem\(url: ([^)]*)\)", text), ["track.recording.url"],
+                         "the player may open only the address HukamnamaRecording.decode accepted")
 
     def test_network_file_is_only_the_hukamnama_client(self):
         # the exception cannot grow quietly: the allowed file is one client of one service
@@ -349,8 +363,12 @@ class InfoPlistInvariants(unittest.TestCase):
     def test_export_compliance_flag(self):
         self.assertIs(self.plist.get("ITSAppUsesNonExemptEncryption"), False)
 
-    def test_no_background_modes(self):
-        self.assertNotIn("UIBackgroundModes", self.plist)
+    def test_background_mode_is_only_the_hukamnama_recording(self):
+        # one mode, for one player; App Review 2.5.4 refuses a background mode without its feature
+        self.assertEqual(self.plist.get("UIBackgroundModes"), ["audio"])
+        self.assertTrue((APP / "Sources" / "Data" / AUDIO_FILES[0]).is_file())
+        self.assertIn("UIBackgroundModes: audio", LISTING.read_text(encoding="utf-8"),
+                      "the review notes must say where to find the background sound")
 
     def test_ipad_multitasking_not_opted_out(self):
         self.assertNotIn("UIRequiresFullScreen", self.plist)
@@ -498,7 +516,8 @@ class ListingLint(unittest.TestCase):
         self.assertLessEqual(len(self.promo), 170, f"{len(self.promo)} chars")
 
     def test_no_claims_the_app_does_not_deliver(self):
-        # Guideline 2.3: metadata must describe the shipped app. The app has no audio/kirtan, is
+        # Guideline 2.3: metadata must describe the shipped app. The app has no kirtan (its
+        # only sound is SGPC's recording of the day's Hukamnama, which the listing calls a recording), is
         # not a beta, runs no AI model, and store text must not mention other platforms.
         pasted = "\n".join([self.name, self.subtitle, self.keywords, self.promo, self.description,
                             self.whats_new])

@@ -47,11 +47,11 @@ struct RootView: View {
                 })
             } else {
                 TabView(selection: $router.selectedTab) {
-                    NitnemScreen().tabItem { Label("Nitnem", systemImage: "sun.horizon") }.tag(Tab.nitnem)
-                    ReaderScreen().tabItem { Label("Reader", systemImage: "book") }.tag(Tab.reader)
-                    SearchScreen().tabItem { Label("Search", systemImage: "magnifyingglass") }.tag(Tab.search)
-                    ExploreScreen().tabItem { Label("Explore", systemImage: "square.grid.2x2") }.tag(Tab.explore)
-                    MoreScreen().tabItem { Label("More", systemImage: "ellipsis") }.tag(Tab.more)
+                    NitnemScreen().hukamnamaMiniPlayer().tabItem { Label("Nitnem", systemImage: "sun.horizon") }.tag(Tab.nitnem)
+                    ReaderScreen().hukamnamaMiniPlayer().tabItem { Label("Reader", systemImage: "book") }.tag(Tab.reader)
+                    SearchScreen().hukamnamaMiniPlayer().tabItem { Label("Search", systemImage: "magnifyingglass") }.tag(Tab.search)
+                    ExploreScreen().hukamnamaMiniPlayer().tabItem { Label("Explore", systemImage: "square.grid.2x2") }.tag(Tab.explore)
+                    MoreScreen().hukamnamaMiniPlayer().tabItem { Label("More", systemImage: "ellipsis") }.tag(Tab.more)
                 }
                 .onAppear {
                     #if DEBUG

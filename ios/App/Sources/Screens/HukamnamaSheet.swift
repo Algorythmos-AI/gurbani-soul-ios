@@ -108,6 +108,8 @@ struct HukamnamaSheet: View {
                         Text(HukamnamaEntry.citation(ang: ang)).font(.caption).foregroundStyle(.secondary)
                             .accessibilityIdentifier("hukamnamaCitation")
                     }
+                    HukamnamaPlayerView(date: entry.amritsarDate, ang: entry.ang)
+                        .padding(.top, Theme.Space.s)
                 }
                 .padding(.vertical, Theme.Space.xs)
                 .listRowSeparator(.hidden)
