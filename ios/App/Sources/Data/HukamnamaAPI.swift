@@ -6,6 +6,7 @@ import Foundation
 //   PUT    /v1/devices/<token>         {env, mode, schedule?, scripture_sha256, replaces?}
 //   DELETE /v1/devices/<token>
 //   GET    /v1/hukamnama/today · /v1/hukamnama/<yyyy-MM-dd> · /v1/hukamnama?limit=1
+//   GET    /v1/hukamnama/index      (the dates that were published, for the calendar)
 // No account, no cookies, no cache, no identifiers beyond the APNs token in the path.
 
 /// The HTTP client for `HukamnamaServing` (the protocol and its fake live in HukamnamaPush.swift).
@@ -82,7 +83,13 @@ struct HukamnamaHTTPService: HukamnamaServing {
         return try Self.decodeLatestPublished(data)
     }
 
-    // The two decoders, shared with `FakeHukamnamaService` so a scripted body takes the same path.
+    func fetchIndex() async throws -> [HukamnamaIndexDay] {
+        let (data, status) = try await send(request("v1/hukamnama/index", method: "GET"))
+        guard (200..<300).contains(status) else { throw HukamnamaServiceError.rejected(status) }
+        return try Self.decodeIndex(data)
+    }
+
+    // The decoders, shared with `FakeHukamnamaService` so a scripted body takes the same path.
 
     /// One day's record (`/today` or a date). A body that doesn't decode is `malformed`.
     static func decodeDay(_ data: Data) throws -> HukamnamaEntry {
@@ -104,5 +111,29 @@ struct HukamnamaHTTPService: HukamnamaServing {
         }
         return list.items.lazy.compactMap(\.entry)
             .first { $0.status == .published && AmritsarDate.isValidKey($0.amritsarDate) }
+    }
+
+    /// The most days the calendar will ever read (over 13 years); a longer list is cut, newest kept.
+    static let maxIndexDays = 5_000
+
+    /// `{"days": [...]}`: the published dates. A day without a real date is skipped, a bad hash is
+    /// dropped, a repeated date is taken once; a body without `days` is `malformed`.
+    static func decodeIndex(_ data: Data) throws -> [HukamnamaIndexDay] {
+        struct Day: Decodable {
+            let day: HukamnamaIndexDay?
+            enum Keys: String, CodingKey { case date = "amritsar_date", hash = "range_sha256" }
+            init(from decoder: Decoder) throws {
+                guard let c = try? decoder.container(keyedBy: Keys.self),
+                      let date = try? c.decode(String.self, forKey: .date),
+                      AmritsarDate.isValidKey(date) else { day = nil; return }
+                let hash = (try? c.decode(String.self, forKey: .hash)).flatMap { HukamnamaEntry.isHex64($0) ? $0 : nil }
+                day = HukamnamaIndexDay(date: date, rangeSHA256: hash)
+            }
+        }
+        struct Index: Decodable { let days: [Day] }
+        guard let index = try? JSONDecoder().decode(Index.self, from: data) else { throw HukamnamaServiceError.malformed }
+        var seen = Set<String>()
+        return Array(index.days.compactMap(\.day).filter { seen.insert($0.date).inserted }
+            .sorted { $0.date > $1.date }.prefix(maxIndexDays))
     }
 }

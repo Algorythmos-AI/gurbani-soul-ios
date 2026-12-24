@@ -8,6 +8,12 @@ import GurbaniSearchKit
 /// Not the Hukam of the day (G3 R6): its own sheet, title and wording.
 struct HukamnamaSheet: View {
     let date: String?
+    /// The day being read: `date` at first, then whatever the arrows or the calendar chose
+    /// (nil = the latest). It changes in place, so the sheet never closes between two days.
+    @State private var current: String?
+    @State private var isLoading = false
+    @State private var showsCalendar = false
+    @State private var announcesNext = false
     @Environment(AppContainer.self) private var container
     @Environment(\.dismiss) private var dismiss
     @Environment(\.palette) private var palette
@@ -15,6 +21,11 @@ struct HukamnamaSheet: View {
     @State private var phase: HukamnamaSheetPhase = .loading
 
     static let title = "Hukamnama · Sri Harmandir Sahib, Amritsar"
+    init(date: String?) {
+        self.date = date
+        _current = State(initialValue: date)
+    }
+
     static let footer = "Located by Ang from SGPC (sgpc.net). Text from Sri Guru Granth Sahib Ji."
 
     var body: some View {
@@ -22,11 +33,25 @@ struct HukamnamaSheet: View {
             content
                 .navigationTitle("Hukamnama")
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { showsCalendar = true } label: { Image(systemName: "calendar") }
+                            .accessibilityLabel(HukamnamaCalendarCopy.open)
+                            .accessibilityIdentifier("hukamnamaCalendarButton")
+                    }
+                    ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } }
+                }
+                // a day being read keeps its own date and lines until the next one is proven
+                .overlay { if isLoading && phase != .loading { ProgressView().controlSize(.large) } }
         }
+        .sheet(isPresented: $showsCalendar) {
+            HukamnamaCalendarSheet(shown: shownDate, choose: choose)
+        }
+        .task { await container.hukamnama.refreshIndex() }
+        .onDisappear { container.hukamnamaBrowsedDate = nil }
         .accessibilityIdentifier("hukamnamaSheet")
         // the entry's revision is in the id: an open sheet reloads when the Hukamnama arrives
-        .task(id: "\(date ?? "latest")-\(container.integrity?.ok == true)-\(container.hukamnama.revision(date: date))") {
+        .task(id: "\(current ?? "latest")-\(container.integrity?.ok == true)-\(container.hukamnama.revision(date: current))") {
             await load()
         }
     }
@@ -36,14 +61,14 @@ struct HukamnamaSheet: View {
         case .loading:
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         case .lines(let entry, let lines, let gap):
-            reader(entry: entry, lines: lines, gap: gap)
+            reader(entry: entry, lines: lines, gap: gap).id(entry.amritsarDate)   // a new day starts at its top
         case .notYet(let d):
             message(title: "Not yet published",
-                    body: "\(AmritsarDate.label(d) ?? d). Usually around \(HukamnamaSchedule.usualLocalTime(now: Date())) your time.",
+                    body: "\(AmritsarDate.datedLabel(d) ?? d). Usually around \(HukamnamaSchedule.usualLocalTime(now: Date())) your time.",
                     id: "hukamnamaNotYet") { HukamnamaNotifyOffer().frame(maxWidth: 420) }
         case .held(let d):
             message(title: "Delayed today",
-                    body: "\(AmritsarDate.label(d) ?? d). It will appear here once it has been checked.",
+                    body: "\(AmritsarDate.datedLabel(d) ?? d). It will appear here once it has been checked.",
                     id: "hukamnamaHeld") { HukamnamaNotifyOffer().frame(maxWidth: 420) }
         case .needsUpdate(let ang):
             message(title: "Update Gurbani Soul to read this Hukamnama",
@@ -54,10 +79,10 @@ struct HukamnamaSheet: View {
                     body: "The Hukamnama is found online each morning. Its text then comes from Sri Guru Granth Sahib Ji in this app.",
                     id: "hukamnamaOffline", retry: true)
         case .notFound:
-            message(title: "No Hukamnama for this date", body: date.flatMap(AmritsarDate.label) ?? "", id: "hukamnamaNotFound")
-        case .missed(let d):
-            message(title: HukamnamaGapCopy.missedTitle, body: AmritsarDate.label(d) ?? d, id: "hukamnamaMissedDay") {
-                Button(HukamnamaGapCopy.missedButton) { container.present(.hukamnama(date: nil)) }
+            message(title: "No Hukamnama for this date", body: "", id: "hukamnamaNotFound")
+        case .missed:
+            message(title: HukamnamaGapCopy.missedTitle, body: "", id: "hukamnamaMissedDay") {
+                Button(HukamnamaGapCopy.missedButton) { choose(nil) }
                     .buttonStyle(.bordered)
                     .accessibilityIdentifier("hukamnamaMissedDayLatest")
             }
@@ -78,9 +103,7 @@ struct HukamnamaSheet: View {
                     }
                     SectionEyebrow(text: Self.title)
                         .accessibilityIdentifier("hukamnamaHeader")
-                    if let label = AmritsarDate.label(entry.amritsarDate) {
-                        Text(label).font(.subheadline).foregroundStyle(.secondary)
-                    }
+                    dayBar
                     if let ang = (lines.first(where: { !$0.isHeader }) ?? lines.first)?.ang {
                         Text(HukamnamaEntry.citation(ang: ang)).font(.caption).foregroundStyle(.secondary)
                             .accessibilityIdentifier("hukamnamaCitation")
@@ -132,6 +155,53 @@ struct HukamnamaSheet: View {
         }
     }
 
+    /// The Amritsar date whose Hukamnama (or message) is on screen: the arrows count from it. While
+    /// today's isn't out that is an earlier day, so "previous" never shows the same one again.
+    private var shownDate: String {
+        switch phase {
+        case .lines(let e, _, _): return e.amritsarDate
+        case .notYet(let d), .held(let d), .missed(let d): return d
+        case .loading, .needsUpdate, .offline, .notFound: return current ?? AmritsarDate.key(Date())
+        }
+    }
+
+    private func choose(_ key: String?) {
+        let today = AmritsarDate.key(Date())
+        let next = key == today ? nil : key
+        guard next != current else { return }
+        announcesNext = true
+        current = next
+        container.hukamnamaBrowsedDate = next ?? today
+    }
+
+    /// The date between two arrows that step to the nearest published days.
+    private var dayBar: some View {
+        let days = container.hukamnama.calendar()
+        let shown = shownDate
+        return HStack(spacing: Theme.Space.s) {
+            dayArrow("chevron.left", HukamnamaCalendarCopy.previousDay, to: days.previous(before: shown), id: "hukamnamaPreviousDay")
+            Text(AmritsarDate.datedLabel(shown) ?? shown)
+                .font(.subheadline).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("hukamnamaDate")
+            dayArrow("chevron.right", HukamnamaCalendarCopy.nextDay, to: days.next(after: shown), id: "hukamnamaNextDay")
+        }
+    }
+
+    private func dayArrow(_ symbol: String, _ label: String, to key: String?, id: String) -> some View {
+        Button { if let key { choose(key) } } label: {
+            Image(systemName: symbol).font(.body.weight(.semibold))
+                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .foregroundStyle(key == nil ? AnyShapeStyle(.tertiary) : AnyShapeStyle(palette.accent))
+        .disabled(key == nil || isLoading)
+        .accessibilityLabel(label)
+        .accessibilityValue(key.flatMap { AmritsarDate.datedLabel($0) } ?? "")
+        .accessibilityIdentifier(id)
+    }
+
     private func message(title: String, body: String, id: String, retry: Bool = false) -> some View {
         message(title: title, body: body, id: id, retry: retry) { EmptyView() }
     }
@@ -148,6 +218,7 @@ struct HukamnamaSheet: View {
                 Button("Try again") { Task { await load() } }.buttonStyle(.bordered)
             }
             extra()
+            dayBar.frame(maxWidth: 420)
         }
         .padding(Theme.Space.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -160,11 +231,16 @@ struct HukamnamaSheet: View {
     private func load() async {
         // scripture is never shown before the launch integrity check passes
         guard container.integrity?.ok == true, let corpus = container.corpus else { phase = .loading; return }
-        phase = .loading
-        let pick = await container.hukamnama.pick(date: date)
+        isLoading = true
+        let pick = await container.hukamnama.pick(date: current)
         guard !Task.isCancelled else { return }   // the entry changed meanwhile: the new task loads it
         let next = await HukamnamaSheetPhase.resolve(pick, source: corpus)
         guard !Task.isCancelled else { return }
         phase = next
+        isLoading = false
+        if announcesNext {
+            announcesNext = false
+            AccessibilityNotification.Announcement(AmritsarDate.datedLabel(shownDate) ?? shownDate).post()
+        }
     }
 }

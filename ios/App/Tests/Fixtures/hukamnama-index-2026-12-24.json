@@ -1,0 +1,358 @@
+{
+ "scripture_sha256": "0eff4bae60cfcf1c63ae4ac14c2ecf255a9457edc0bebaf627aa28dedb89c84f",
+ "latest": "2026-12-24",
+ "days": [
+  {
+   "amritsar_date": "2026-12-24",
+   "ang": 733,
+   "raag": "ਸੂਹੀ",
+   "author": "Guru Ram Das Ji (M4)",
+   "line_count": 11,
+   "range_sha256": "47d9d74b75c0ac26cbd8221f9ba9da9e1a7a6cd876a00d8105d6b18ccb81900d",
+   "published_at": "2026-12-24T00:20:24+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-23",
+   "ang": 666,
+   "raag": "ਧਨਾਸਰੀ",
+   "author": "Guru Amar Das Ji (M3)",
+   "line_count": 10,
+   "range_sha256": "4d2bc9d6259b50a383a286bd0d8ee5ab2d0fb6ffd94ff88d242cfd2281e0e4a1",
+   "published_at": "2026-12-23T00:24:43+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-22",
+   "ang": 645,
+   "raag": "ਸੋਰਠਿ",
+   "author": null,
+   "line_count": 15,
+   "range_sha256": "683aea7cea41777cee6c3fb09fa6bdc123b7ab1d35ca4af6aa317f8fa359c600",
+   "published_at": "2026-12-22T00:23:01+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-21",
+   "ang": 680,
+   "raag": "ਧਨਾਸਰੀ",
+   "author": "Guru Arjan Dev Ji (M5)",
+   "line_count": 7,
+   "range_sha256": "c4146a266901add92043e73d20f8793e42ee1c466d6086c2d13302715567216f",
+   "published_at": "2026-12-21T00:27:20+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-20",
+   "ang": 694,
+   "raag": "ਧਨਾਸਰੀ",
+   "author": "Bhagat Ravidas Ji",
+   "line_count": 8,
+   "range_sha256": "66179ea05869a855faf3dd83fb242e8be13c82817c01c4640d5371eb4a9b0c5f",
+   "published_at": "2026-12-20T00:20:40+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-19",
+   "ang": 709,
+   "raag": "ਜੈਤਸਰੀ",
+   "author": "Guru Arjan Dev Ji (M5)",
+   "line_count": 11,
+   "range_sha256": "270a57f416b360c409977fea2801005566ada7381dc5012fdf96701d5f2c8292",
+   "published_at": "2026-12-19T00:34:00+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-18",
+   "ang": 666,
+   "raag": "ਧਨਾਸਰੀ",
+   "author": "Guru Ram Das Ji (M4)",
+   "line_count": 12,
+   "range_sha256": "07a117e27b414657a8c81ba7a51e30cecc34ea19c313fb6e5fd04b78fdd6032c",
+   "published_at": "2026-12-18T00:34:14+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-17",
+   "ang": 722,
+   "raag": "ਤਿਲੰਗ",
+   "author": "Guru Nanak Dev Ji (M1)",
+   "line_count": 21,
+   "range_sha256": "2cf112af6896716941786e4b91ae2f61494a97199da27c436ed6ccc37e62fc60",
+   "published_at": "2026-12-17T00:21:29+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-16",
+   "ang": 608,
+   "raag": "ਸੋਰਠਿ",
+   "author": "Guru Arjan Dev Ji (M5)",
+   "line_count": 16,
+   "range_sha256": "198aed5db76befd4bbcc00c4092fcc5e8d37e716c6c5f2fdf5af6a5b80d09e86",
+   "published_at": "2026-12-24T03:57:33+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-15",
+   "ang": 614,
+   "raag": "ਸੋਰਠਿ",
+   "author": "Guru Arjan Dev Ji (M5)",
+   "line_count": 11,
+   "range_sha256": "9eeac7677c0441f518d2658d707ae679a2ff8598025b97cb5d14a65a7e03aeb7",
+   "published_at": "2026-12-15T00:26:26+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-14",
+   "ang": 692,
+   "raag": "ਧਨਾਸਰੀ",
+   "author": "Bhagat Kabir Ji",
+   "line_count": 6,
+   "range_sha256": "afd7d94c5c27ad1f97dd0d89f49c4d632308afe3ccf849b0be9069cca339b198",
+   "published_at": "2026-12-14T00:23:46+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-13",
+   "ang": 634,
+   "raag": "ਸੋਰਠਿ",
+   "author": "Guru Tegh Bahadur Ji (M9)",
+   "line_count": 9,
+   "range_sha256": "4711400ac717b4c9ce413573201687a1f5c95155b69d85022f41b992c3a46524",
+   "published_at": "2026-12-24T03:57:33+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-12",
+   "ang": 723,
+   "raag": "ਤਿਲੰਗ",
+   "author": "Guru Arjan Dev Ji (M5)",
+   "line_count": 19,
+   "range_sha256": "10ac301bde87d68ef016a37c3432ed6a5af4783afe0a20cf28058a0509b355ec",
+   "published_at": "2026-12-12T00:24:45+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-11",
+   "ang": 666,
+   "raag": "ਧਨਾਸਰੀ",
+   "author": "Guru Amar Das Ji (M3)",
+   "line_count": 10,
+   "range_sha256": "4d2bc9d6259b50a383a286bd0d8ee5ab2d0fb6ffd94ff88d242cfd2281e0e4a1",
+   "published_at": "2026-12-11T00:26:04+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-10",
+   "ang": 708,
+   "raag": "ਜੈਤਸਰੀ",
+   "author": "Guru Arjan Dev Ji (M5)",
+   "line_count": 11,
+   "range_sha256": "a0d63ba65e852e522242f46d7acea39aaf7249e27eebc574c216426691c8855e",
+   "published_at": "2026-12-10T00:18:23+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-09",
+   "ang": 696,
+   "raag": "ਜੈਤਸਰੀ",
+   "author": "Guru Ram Das Ji (M4)",
+   "line_count": 12,
+   "range_sha256": "7bdd1c7df761b885ad35344b7b006e6f5955f58e12b9a5ff15761615cc0505ca",
+   "published_at": "2026-12-09T00:20:43+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-08",
+   "ang": 632,
+   "raag": "ਸੋਰਠਿ",
+   "author": "Guru Tegh Bahadur Ji (M9)",
+   "line_count": 9,
+   "range_sha256": "4b73d3ebce18541ba7a16971856ef4a9e1dfa1cdf5579725158f47bb2d6e8a61",
+   "published_at": "2026-12-08T01:00:04+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-07",
+   "ang": 594,
+   "raag": "ਵਡਹੰਸੁ",
+   "author": null,
+   "line_count": 18,
+   "range_sha256": "a3fb362c3b8a26515c955bf4aff8dfadcc5fa33479170155278f81510aef823d",
+   "published_at": "2026-12-07T00:25:35+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-06",
+   "ang": 722,
+   "raag": "ਤਿਲੰਗ",
+   "author": "Guru Nanak Dev Ji (M1)",
+   "line_count": 21,
+   "range_sha256": "2cf112af6896716941786e4b91ae2f61494a97199da27c436ed6ccc37e62fc60",
+   "published_at": "2026-12-07T07:05:34+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-05",
+   "ang": 696,
+   "raag": "ਜੈਤਸਰੀ",
+   "author": "Guru Ram Das Ji (M4)",
+   "line_count": 12,
+   "range_sha256": "7bdd1c7df761b885ad35344b7b006e6f5955f58e12b9a5ff15761615cc0505ca",
+   "published_at": "2026-12-05T00:16:39+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-04",
+   "ang": 665,
+   "raag": "ਧਨਾਸਰੀ",
+   "author": "Guru Amar Das Ji (M3)",
+   "line_count": 19,
+   "range_sha256": "9e58b686064dfcba759a033c02b437c749a4b9cf07b29dd31d0b13d20f607557",
+   "published_at": "2026-12-04T00:23:20+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-03",
+   "ang": 725,
+   "raag": "ਤਿਲੰਗ",
+   "author": "Guru Ram Das Ji (M4)",
+   "line_count": 46,
+   "range_sha256": "f95b21f5777a3cc60481a3665cdc2e3c32a2cd3ba06fcf5499fe8b89397c3c88",
+   "published_at": "2026-12-03T00:18:33+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-02",
+   "ang": 671,
+   "raag": "ਧਨਾਸਰੀ",
+   "author": "Guru Arjan Dev Ji (M5)",
+   "line_count": 11,
+   "range_sha256": "c81775969aa4bb5b1411c427f308452278b8c335d9d52755c3c7dbf1a13b323b",
+   "published_at": "2026-12-02T00:22:52+00:00"
+  },
+  {
+   "amritsar_date": "2026-12-01",
+   "ang": 623,
+   "raag": "ਸੋਰਠਿ",
+   "author": "Guru Arjan Dev Ji (M5)",
+   "line_count": 19,
+   "range_sha256": "2bfcf5bf499ab4954fc3aa3e5c8441df81858f8e6164871435bc2afd421a5ceb",
+   "published_at": "2026-12-01T00:35:09+00:00"
+  },
+  {
+   "amritsar_date": "2026-11-30",
+   "ang": 796,
+   "raag": "ਬਿਲਾਵਲੁ",
+   "author": "Guru Amar Das Ji (M3)",
+   "line_count": 16,
+   "range_sha256": "5634f0a99594ff45286f75dbd5f25947cad9ffcda1f7852090cdc5d795710e30",
+   "published_at": "2026-11-30T00:24:14+00:00"
+  },
+  {
+   "amritsar_date": "2026-11-29",
+   "ang": 609,
+   "raag": "ਸੋਰਠਿ",
+   "author": "Guru Arjan Dev Ji (M5)",
+   "line_count": 11,
+   "range_sha256": "fc44acef3e13bb57b19e94d75a6ce5da89c4d9db2a8c0ae9405c7f5aa81b21e4",
+   "published_at": "2026-12-03T12:29:04+00:00"
+  },
+  {
+   "amritsar_date": "2026-11-28",
+   "ang": 613,
+   "raag": "ਸੋਰਠਿ",
+   "author": "Guru Arjan Dev Ji (M5)",
+   "line_count": 11,
+   "range_sha256": "6ec7a543bad6a7a5a78fbd0774f0ec55d5f0fb7c9b5ce11ec0ccd0c8671a1e46",
+   "published_at": "2026-11-28T00:23:06+00:00"
+  },
+  {
+   "amritsar_date": "2026-11-27",
+   "ang": 719,
+   "raag": "ਬੈਰਾੜੀ",
+   "author": "Guru Ram Das Ji (M4)",
+   "line_count": 7,
+   "range_sha256": "07b32dd7d8ede2af907c7b42af0d037da343c8079d49b8ee0afcf739cab5bb4e",
+   "published_at": "2026-11-27T00:21:12+00:00"
+  },
+  {
+   "amritsar_date": "2026-11-26",
+   "ang": 641,
+   "raag": "ਸੋਰਠਿ",
+   "author": "Guru Arjan Dev Ji (M5)",
+   "line_count": 22,
+   "range_sha256": "1097473ba0be72c0abda3e96edf8a47e3923378f8ba5149873198c20a72cd5c7",
+   "published_at": "2026-11-26T00:38:33+00:00"
+  },
+  {
+   "amritsar_date": "2026-11-25",
+   "ang": 504,
+   "raag": "ਗੂਜਰੀ",
+   "author": "Guru Nanak Dev Ji (M1)",
+   "line_count": 19,
+   "range_sha256": "8baa24ff3b838aed6dc6234742b1a0d560ab6f0d9f9ed88d91dabb5b4074c369",
+   "published_at": "2026-11-25T00:24:27+00:00"
+  },
+  {
+   "amritsar_date": "2026-11-24",
+   "ang": 704,
+   "raag": "ਜੈਤਸਰੀ",
+   "author": "Guru Arjan Dev Ji (M5)",
+   "line_count": 42,
+   "range_sha256": "4de294230b14a0b725c3cdc5f9961a1c2ae2c77ec9fe3d33fbdbdb90031814de",
+   "published_at": "2026-11-24T00:26:42+00:00"
+  },
+  {
+   "amritsar_date": "2026-11-23",
+   "ang": 611,
+   "raag": "ਸੋਰਠਿ",
+   "author": "Guru Arjan Dev Ji (M5)",
+   "line_count": 11,
+   "range_sha256": "6ce1e294b356d308868c658990f930d7f792340daf04cb812744599507e705fe",
+   "published_at": "2026-12-08T00:29:54+00:00"
+  },
+  {
+   "amritsar_date": "2026-11-22",
+   "ang": 604,
+   "raag": "ਸੋਰਠਿ",
+   "author": "Guru Ram Das Ji (M4)",
+   "line_count": 16,
+   "range_sha256": "b193a2ba37e67fab62291db706c5a6fdcfadc90911dc26c9837cdaa61c9e44b9",
+   "published_at": "2026-11-22T00:26:41+00:00"
+  },
+  {
+   "amritsar_date": "2026-11-21",
+   "ang": 706,
+   "raag": "ਜੈਤਸਰੀ",
+   "author": "Guru Arjan Dev Ji (M5)",
+   "line_count": 11,
+   "range_sha256": "311c845060cb2e9db553bf7413fc50a68dbfdf290a1107ae77419f5821370819",
+   "published_at": "2026-11-22T03:02:39+00:00"
+  },
+  {
+   "amritsar_date": "2026-11-20",
+   "ang": 696,
+   "raag": "ਜੈਤਸਰੀ",
+   "author": "Guru Ram Das Ji (M4)",
+   "line_count": 12,
+   "range_sha256": "7bdd1c7df761b885ad35344b7b006e6f5955f58e12b9a5ff15761615cc0505ca",
+   "published_at": "2026-11-20T03:07:55+00:00"
+  },
+  {
+   "amritsar_date": "2026-11-19",
+   "ang": 849,
+   "raag": "ਬਿਲਾਵਲੁ",
+   "author": null,
+   "line_count": 20,
+   "range_sha256": "987f3d2cda1e9a0d86b79a24500e7e396affdc4c11d7ccf69f62028bf0dc96aa",
+   "published_at": "2026-11-19T14:26:56+00:00"
+  },
+  {
+   "amritsar_date": "2026-11-18",
+   "ang": 609,
+   "raag": "ਸੋਰਠਿ",
+   "author": "Guru Arjan Dev Ji (M5)",
+   "line_count": 11,
+   "range_sha256": "d4f12661a63978f71e797dec4332304ecb3969d00bea06100b41f862cd9bdce2",
+   "published_at": "2026-11-18T00:22:48+00:00"
+  },
+  {
+   "amritsar_date": "2026-11-17",
+   "ang": 604,
+   "raag": "ਸੋਰਠਿ",
+   "author": "Guru Ram Das Ji (M4)",
+   "line_count": 16,
+   "range_sha256": "b193a2ba37e67fab62291db706c5a6fdcfadc90911dc26c9837cdaa61c9e44b9",
+   "published_at": "2026-11-17T00:24:15+00:00",
+   "corrected_at": "2026-11-17T00:51:53+00:00"
+  },
+  {
+   "amritsar_date": "2026-11-16",
+   "ang": 680,
+   "raag": "ਧਨਾਸਰੀ",
+   "author": "Guru Arjan Dev Ji (M5)",
+   "line_count": 7,
+   "range_sha256": "61975a8dea4d5174e173a5c6d1f3b761653f19ba7029b4386d03a475ed7689f4",
+   "published_at": "2026-11-16T04:52:47+00:00"
+  }
+ ]
+}
