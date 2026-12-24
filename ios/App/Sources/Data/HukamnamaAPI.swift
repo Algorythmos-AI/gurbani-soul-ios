@@ -1,12 +1,13 @@
 import Foundation
 
-// THE ONLY FILE IN THE APP THAT TALKS TO A SERVER (ios/tests gate `test_no_network_code` allows
+// THE ONLY FILE IN THE APP THAT ASKS A SERVER FOR DATA (ios/tests gate `test_no_network_code` allows
 // this file and no other). It reaches the Hukamnama service, and only while the reader has turned
 // the feature on or opens its card/sheet:
 //   PUT    /v1/devices/<token>         {env, mode, schedule?, scripture_sha256, replaces?}
 //   DELETE /v1/devices/<token>
 //   GET    /v1/hukamnama/today · /v1/hukamnama/<yyyy-MM-dd> · /v1/hukamnama?limit=1
 //   GET    /v1/hukamnama/index      (the dates that were published, for the calendar)
+// The recording itself is streamed by HukamnamaAudioPlayer.swift, only after the reader taps Play.
 // No account, no cookies, no cache, no identifiers beyond the APNs token in the path.
 
 /// The HTTP client for `HukamnamaServing` (the protocol and its fake live in HukamnamaPush.swift).
@@ -81,6 +82,14 @@ struct HukamnamaHTTPService: HukamnamaServing {
         if status == 404 { return nil }
         guard (200..<300).contains(status) else { throw HukamnamaServiceError.rejected(status) }
         return try Self.decodeLatestPublished(data)
+    }
+
+    func fetchRecording(date: String) async throws -> HukamnamaRecording? {
+        guard AmritsarDate.isValidKey(date) else { throw HukamnamaServiceError.malformed }
+        let (data, status) = try await send(request("v1/hukamnama/\(date)", method: "GET"))
+        if status == 404 { return nil }
+        guard (200..<300).contains(status) else { throw HukamnamaServiceError.rejected(status) }
+        return HukamnamaRecording.decode(data, date: date, base: base)
     }
 
     func fetchIndex() async throws -> [HukamnamaIndexDay] {

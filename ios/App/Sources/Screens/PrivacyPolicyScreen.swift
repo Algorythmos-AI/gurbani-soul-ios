@@ -51,6 +51,7 @@ struct PrivacyPolicyScreen: View {
             policy("The Hukamnama from Sri Harmandir Sahib", [
                 "To show the Hukamnama card, page and widget, the app asks our Hukamnama service which shabad is the day's Hukamnama. That request carries no token, no identifier and nothing about you, and the text itself always comes from the copy of Sri Guru Granth Sahib Ji inside the app.",
                 "The Hukamnama notification is optional and off by default. If you turn it on, the app asks for notification permission and registers with Apple's push notification service. It then sends our Hukamnama service three things: the device token Apple issues, when you asked to be notified, and which edition of the text the app holds. Nothing else is sent: no account, no name, no location and nothing about what you read. The service stores no IP address and keeps no access log. The token is used only to send that one daily notification. Turning the notification off deletes the token from our service, and a token that has not been used for 180 days is deleted as well. The service runs on Render, and Apple delivers the notification under its own privacy policy.",
+                "The Hukamnama page also asks our service which dates it has, and for the date you choose. If you tap Play, SGPC's recording is streamed from our service, not from SGPC. Nothing is downloaded before you tap Play. These requests carry no account, no notification token and nothing about you.",
             ])
 
             policy("Location", [

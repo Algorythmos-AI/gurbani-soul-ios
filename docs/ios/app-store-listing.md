@@ -43,7 +43,7 @@ its full name, *Sri Guru Granth Sahib Ji · Ang N* — "Gurbani Soul" names the 
 
 (Do **not** repeat words already in the Name/Subtitle — Apple indexes those. So `gurbani`,
 `nitnem`, `hukam`, `search` are deliberately omitted here. Every keyword must name something the
-app actually contains: `kirtan` was removed because the app has no audio — `rehras` and `sohila`
+app actually contains: `kirtan` was removed because the app has no kirtan (its only sound is the day's Hukamnama recording) — `rehras` and `sohila`
 are banis it does contain. `ios/tests/test_ios_gates.py` lints this section.)
 
 ## Promotional text (170) — trust first (editable any time; NOT indexed for search)
@@ -78,6 +78,7 @@ are banis it does contain. `ios/tests/test_ios_gates.py` lints this section.)
 >
 > HUKAMNAMA FROM SRI HARMANDIR SAHIB
 > • The Hukamnama taken each morning at Sri Harmandir Sahib, Amritsar, on the Nitnem page and cited by Ang. It is located by Ang from SGPC; every line you read comes from the verified text of Sri Guru Granth Sahib Ji in the app.
+> • Choose any day from the calendar, and listen to SGPC's recording of it. It keeps playing when the phone is locked.
 > • An optional daily notification, as soon as it is published or at a time you choose, and a Hukamnama widget for your Home Screen.
 >
 > WIDGETS
@@ -217,8 +218,7 @@ Store the source PNGs under `ios/AppStore/screenshots/<device>/` (add the direct
 > The Gurmukhi text is reproduced verbatim from the source edition. Its SHA-256 is verified in full on
 > first launch after an install or update; later launches confirm the file is unchanged (size + modification
 > date) and re-run the structural checks. Any failure is fail-closed — the app refuses to show scripture.
-> More → About & credits → Integrity shows the checks. The Gurmukhi typeface is Sant Lipi and the
-> heading typeface is Source Serif 4 (both SIL Open Font License 1.1). No third-party translation is bundled in this build.
+> More → About & credits → Integrity shows the checks. No third-party translation is bundled in this build.
 >
 > Nitnem (Nitnem tab) lists the daily banis. Banis from Sri Dasam Granth and Ardaas are included as
 > a separate layer, labelled as such in the app and sourced from the ShabadOS open database; they
@@ -245,14 +245,16 @@ Store the source PNGs under `ios/AppStore/screenshots/<device>/` (add the direct
 > personal values are that progress and, if the reader enabled solar mode, their location rounded to
 > about 1 km. Open the app once before adding them.
 >
-> Hukamnama from Sri Harmandir Sahib (new in 1.7.7): each morning our server (api.gurbanisoul.com)
-> locates by its Ang the Hukamnama SGPC publishes from Sri Harmandir Sahib. The app reads that one
-> public record, with no identifier, to show the card at the top of the Nitnem tab and its page;
-> every line shown comes from the app's bundled text. The daily notification is opt-in: More →
+> Hukamnama from Sri Harmandir Sahib: each morning our server (api.gurbanisoul.com) locates by its Ang
+> the Hukamnama SGPC publishes. The app reads that public record, or an earlier day's, with no
+> identifier; every line shown comes from the app's bundled text. The daily notification is opt-in: More →
 > Reminders → "Daily Hukamnama"; the permission prompt appears only then. When on, the APNs token and
 > chosen time are sent to our server to deliver one notification a day; turning it off deletes them.
 > It is the one data type on the App Privacy label (Device ID, App Functionality, not linked, not
 > tracking). The widget reads the same record.
+>
+> UIBackgroundModes: audio is used only for SGPC's recording of the Hukamnama, streamed from our server.
+> To hear it: Nitnem tab → Hukamnama card → Play, then lock the device. Nothing plays before that tap.
 >
 > URL scheme `sggs://` and App Intents ("Today's Hukam", "What raag is it now", "Read a bani",
 > "Search Gurbani" as Siri phrases; "Open Ang" as a Shortcuts action) open screens inside the app only.
