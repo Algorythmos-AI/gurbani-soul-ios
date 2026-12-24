@@ -162,11 +162,15 @@ final class AppContainer {
     }
 
     /// Whether the Hukamnama sheet for this Amritsar date is the modal on screen. The "latest"
-    /// sheet counts for today's date (it shows today's once it is out).
+    /// sheet counts for today's date (it shows today's once it is out). When the reader has moved
+    /// to another day inside the sheet, that day counts and not the one it was opened for.
     func isShowingHukamnama(date: String, now: Date = Date()) -> Bool {
-        guard case .hukamnama(let shown) = presentation else { return false }
-        return (shown ?? AmritsarDate.key(now)) == date
+        guard case .hukamnama(let asked) = presentation else { return false }
+        return (hukamnamaBrowsedDate ?? asked ?? AmritsarDate.key(now)) == date
     }
+
+    /// The day chosen inside the open Hukamnama sheet (its arrows or calendar); nil when none was.
+    @ObservationIgnored var hukamnamaBrowsedDate: String?
 
     /// Launch and foreground: copy the corpus fingerprint into the App Group (the NSE and the
     /// widget compare against it without the DB), keep the server in step, re-read the store.

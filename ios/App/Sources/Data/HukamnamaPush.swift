@@ -137,6 +137,8 @@ protocol HukamnamaServing: Sendable {
     func fetch(date: String?) async throws -> HukamnamaEntry?
     /// The newest published day (`GET /v1/hukamnama?limit=1`); nil when there is none.
     func fetchLatestPublished() async throws -> HukamnamaEntry?
+    /// Every published date (`GET /v1/hukamnama/index`), newest first, without text.
+    func fetchIndex() async throws -> [HukamnamaIndexDay]
 }
 
 /// The in-memory service used under `SGGS_UITEST` and by unit tests: records every call.
@@ -217,6 +219,19 @@ actor FakeHukamnamaService: HukamnamaServing {
         guard !offline else { throw HukamnamaServiceError.offline }
         if let listBody { return try HukamnamaHTTPService.decodeLatestPublished(listBody) }
         return entries.values.filter { $0.status == .published }.sorted { $0.amritsarDate > $1.amritsarDate }.first
+    }
+
+    private var indexBody: Data?
+    private(set) var indexFetches = 0
+    func script(index: Data?) { indexBody = index }
+
+    func fetchIndex() async throws -> [HukamnamaIndexDay] {
+        indexFetches += 1
+        guard !offline else { throw HukamnamaServiceError.offline }
+        if let indexBody { return try HukamnamaHTTPService.decodeIndex(indexBody) }
+        return entries.values.filter { $0.status == .published }
+            .map { HukamnamaIndexDay(date: $0.amritsarDate, rangeSHA256: $0.rangeSHA256) }
+            .sorted { $0.date > $1.date }
     }
 }
 

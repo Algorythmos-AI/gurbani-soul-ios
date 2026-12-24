@@ -166,6 +166,82 @@ final class HukamnamaUITests: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["hukamnamaMissedDay"].exists)
     }
 
+    /// The arrows step through published days only and the date changes inside the open sheet; the
+    /// calendar opens a day of its own; a missed day can't be opened.
+    func testArrowsAndCalendarChangeTheDayInPlace() throws {
+        let today = amritsarDate(daysAgo: 0), older = amritsarDate(daysAgo: 1), missed = amritsarDate(daysAgo: 2)
+        let oldest = amritsarDate(daysAgo: 3)
+        let app = XCUIApplication()
+        app.launchEnvironment["SGGS_UITEST"] = "1"
+        app.launchEnvironment["SGGS_UITEST_HUKAMNAMA"] = try json([today, older, oldest].map { try fixtureObject(dated: $0) })
+        app.launch()
+        openCard(app)
+        let date = app.staticTexts["hukamnamaDate"].firstMatch
+        XCTAssertTrue(date.waitForExistence(timeout: 20), "the date is missing")
+        let previous = app.buttons["hukamnamaPreviousDay"].firstMatch, next = app.buttons["hukamnamaNextDay"].firstMatch
+        XCTAssertTrue(waitEnabled(previous), "the day before is published, so the arrow must work")
+        XCTAssertFalse(next.isEnabled, "nothing comes after today")
+        let todays = date.label
+        shot(app, "hukamnama_day_arrows")
+
+        previous.tap()
+        XCTAssertTrue(waitDate(app, differsFrom: [todays]), "the arrow did not change the day")
+        let olders = date.label
+        XCTAssertTrue(waitEnabled(previous))
+        previous.tap()
+        XCTAssertTrue(waitDate(app, differsFrom: [todays, olders]), "the arrow did not step over the missed day")
+        XCTAssertFalse(app.descendants(matching: .any)["hukamnamaMissedDay"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["hukamnamaCitation"].firstMatch.exists, "an older day must still be cited")
+
+        app.buttons["hukamnamaCalendarButton"].firstMatch.tap()
+        let month = app.staticTexts["hukamnamaMonth"].firstMatch
+        XCTAssertTrue(month.waitForExistence(timeout: 10), "the calendar did not open")
+        shot(app, "hukamnama_calendar")
+        // the days may lie either side of a month's end: turn to the month that holds them
+        XCTAssertTrue(showMonth(of: missed, in: app))
+        XCTAssertFalse(app.buttons["hukamnamaDay-\(missed)"].firstMatch.isEnabled, "a missed day must not open")
+        XCTAssertTrue(showMonth(of: older, in: app))
+        app.buttons["hukamnamaDay-\(older)"].firstMatch.tap()
+        XCTAssertTrue(month.waitForNonExistence(timeout: 10), "choosing a day must close the calendar")
+        XCTAssertTrue(waitDate(app, equals: olders), "the calendar opened another day: \(date.label)")
+
+        app.buttons["hukamnamaCalendarButton"].firstMatch.tap()
+        let latest = app.buttons["hukamnamaCalendarLatest"].firstMatch
+        XCTAssertTrue(latest.waitForExistence(timeout: 10))
+        latest.tap()
+        XCTAssertTrue(waitDate(app, equals: todays), "Latest did not return to today")
+    }
+
+    private func showMonth(of key: String, in app: XCUIApplication) -> Bool {
+        let cell = app.buttons["hukamnamaDay-\(key)"].firstMatch
+        if cell.waitForExistence(timeout: 3) { return true }
+        for id in ["hukamnamaPreviousMonth", "hukamnamaNextMonth"] {
+            let arrow = app.buttons[id].firstMatch
+            guard arrow.exists, arrow.isEnabled else { continue }
+            arrow.tap()
+            if cell.waitForExistence(timeout: 3) { return true }
+        }
+        return false
+    }
+
+    private func waitEnabled(_ e: XCUIElement) -> Bool {
+        poll { e.exists && e.isEnabled }
+    }
+    private func waitDate(_ app: XCUIApplication, differsFrom old: [String]) -> Bool {
+        poll { let d = app.staticTexts["hukamnamaDate"].firstMatch; return d.exists && !old.contains(d.label) }
+    }
+    private func waitDate(_ app: XCUIApplication, equals label: String) -> Bool {
+        poll { let d = app.staticTexts["hukamnamaDate"].firstMatch; return d.exists && d.label == label }
+    }
+    private func poll(timeout: TimeInterval = 15, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if condition() { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+        }
+        return condition()
+    }
+
     /// 1.7.8, "Get it each morning" on the Nitnem card: one tap registers through the existing
     /// controller (fake registrar + fake service) and the offer hides.
     func testTheCardOffersNotificationsAndHidesOnceOn() throws {
