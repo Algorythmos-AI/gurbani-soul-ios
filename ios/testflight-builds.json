@@ -610,6 +610,20 @@
       "sdk": "iphoneos27.0",
       "uploaded_at": "2026-12-07T21:07:34Z",
       "note": null
+    },
+    {
+      "version": "1.7.10",
+      "build": 2,
+      "source_commit": "6cfbaf2e8c8a6742c714bbe6005cb8abd5cfcbf9",
+      "platform_commit": "12048d326df91e3aaf2a1846f92a5abd4ac38e29",
+      "dataset_commit": "ff6f63397ba98f617e04ca0d0a63c7076fa3a866",
+      "profile": "public",
+      "channel": "testflight",
+      "db_sha256": "bb6ed79625367cf76a7801b8fcdbe290e9b285fb353f79c988b83e457f0042a5",
+      "xcode": "27.3",
+      "sdk": "iphoneos27.3",
+      "uploaded_at": "2026-12-24T13:17:40Z",
+      "note": "TestFlight-only build, archived locally from main after PRs #176 and #177: the Hukamnama calendar and the player for the day's recording (staging API https://api-staging.gurbanisoul.com). Not for App Review: production's recording is off and the calendar, player and privacy wording is unsigned. First upload from Xcode 27.3; db_sha256 bb6ed796 differs from 1.7.8 (d56c18d2) with the same dataset and the certified scripture_sha256."
     }
   ]
 }
